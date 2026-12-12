@@ -22,5 +22,11 @@
   "faresPrimaryStudent": "Grundschüler",
   "faresSenior": "Senioren",
   "faresDisability": "Menschen mit Behinderung",
-  "faresCercadoNotes": "Vorläufiger Tarif für städtische Verkehrsdienste innerhalb des Cercado. Der von einzelnen Betreibern verlangte Betrag kann abweichen."
+  "faresCercadoNotes": "Vorläufiger Tarif für städtische Verkehrsdienste innerhalb des Cercado. Der von einzelnen Betreibern verlangte Betrag kann abweichen.",
+  "noticesTitle": "Verkehrsmeldungen",
+  "noticesEmpty": "Für dieses Gebiet liegen keine Verkehrsmeldungen vor.",
+  "noticesError": "Meldungen konnten nicht geladen werden.",
+  "noticesRetry": "Erneut versuchen",
+  "noticesUpcoming": "Demnächst",
+  "noticesActive": "Aktiv"
 }

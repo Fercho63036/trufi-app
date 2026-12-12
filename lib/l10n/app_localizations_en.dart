@@ -76,4 +76,22 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get faresCercadoNotes => 'Provisional fare in force for urban services inside the Cercado. The amount charged by some operators may differ.';
+
+  @override
+  String get noticesTitle => 'Transport notices';
+
+  @override
+  String get noticesEmpty => 'There are no transport notices for this area.';
+
+  @override
+  String get noticesError => 'Could not load notices.';
+
+  @override
+  String get noticesRetry => 'Retry';
+
+  @override
+  String get noticesUpcoming => 'Upcoming';
+
+  @override
+  String get noticesActive => 'Active';
 }

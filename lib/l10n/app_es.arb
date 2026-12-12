@@ -22,5 +22,11 @@
   "faresPrimaryStudent": "Estudiante de primaria",
   "faresSenior": "Adulto mayor",
   "faresDisability": "Persona con discapacidad",
-  "faresCercadoNotes": "Tarifa provisional vigente para servicios urbanos dentro del Cercado. El monto cobrado en algunos operadores puede diferir."
+  "faresCercadoNotes": "Tarifa provisional vigente para servicios urbanos dentro del Cercado. El monto cobrado en algunos operadores puede diferir.",
+  "noticesTitle": "Avisos de transporte",
+  "noticesEmpty": "No hay avisos de transporte para esta zona.",
+  "noticesError": "No se pudieron cargar los avisos.",
+  "noticesRetry": "Reintentar",
+  "noticesUpcoming": "Próximamente",
+  "noticesActive": "Vigente"
 }

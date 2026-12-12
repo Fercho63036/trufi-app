@@ -7,6 +7,8 @@ import 'package:trufi_core_about/trufi_core_about.dart';
 import 'package:trufi_core_fares/trufi_core_fares.dart';
 import 'package:trufi_core_feedback/trufi_core_feedback.dart';
 import 'package:trufi_core_home_screen/trufi_core_home_screen.dart';
+import 'package:trufi_core_interfaces/trufi_core_interfaces.dart'
+    show VehicleEtaProvider, stripGtfsFeedPrefix;
 import 'package:trufi_core_maps/trufi_core_maps.dart';
 import 'package:trufi_core_navigation/trufi_core_navigation.dart';
 import 'package:trufi_core_poi_layers/trufi_core_poi_layers.dart';
@@ -16,7 +18,9 @@ import 'package:trufi_core_routing/trufi_core_routing.dart'
         IRoutingProvider,
         Otp28RoutingProvider,
         TrufiPlannerProvider,
-        TrufiPlannerConfig;
+        TrufiPlannerConfig,
+        TrufiBolClient,
+        TrufiBolEtaProvider;
 import 'package:trufi_core_saved_places/trufi_core_saved_places.dart';
 import 'package:trufi_core_search_locations/trufi_core_search_locations.dart';
 import 'package:trufi_core_settings/trufi_core_settings.dart';
@@ -25,6 +29,7 @@ import 'package:trufi_core_ui/trufi_core_ui.dart';
 import 'package:trufi_core_utils/trufi_core_utils.dart' show OverlayManager;
 
 import 'l10n/app_localizations.dart';
+import 'trufibol_notices_screen.dart';
 
 // ============ CONFIGURATION ============
 // From input/domains.txt
@@ -35,6 +40,33 @@ const _otp281Endpoint = 'https://otp281.trufi.app';
 // App Links / Universal Links verification files under /.well-known/ so that
 // tapping a shared link opens the installed app directly. See docs/deep-links.md.
 const _baseUrl = 'https://planner.trufi.app';
+
+// The API key remains on the planner server. Leave empty to disable TrufiBol.
+const _trufiBolApiUrl = String.fromEnvironment('TRUFIBOL_PLANNER_API_URL');
+final TrufiBolClient? _trufiBolClient = _trufiBolApiUrl.isEmpty
+    ? null
+    : TrufiBolClient(baseUrl: Uri.parse(_trufiBolApiUrl));
+
+// Only add route/direction pairs after validating their GTFS and OSM geometry.
+const Map<(String, int), int> _verifiedTrufiBolRoutes = {};
+final _trufiBolEtaProvider = _trufiBolClient == null
+    ? null
+    : TrufiBolEtaProvider(
+        client: _trufiBolClient!,
+        resolveRoute: (routeId, directionId) => directionId == null
+            ? null
+            : _verifiedTrufiBolRoutes[(
+                stripGtfsFeedPrefix(routeId),
+                directionId,
+              )],
+      );
+
+class _PlannerWithTrufiBol extends TrufiPlannerProvider {
+  _PlannerWithTrufiBol({required super.config});
+
+  @override
+  VehicleEtaProvider? get vehicleEtaProvider => _trufiBolEtaProvider;
+}
 
 // App configuration
 const _defaultCenter = LatLng(-17.3988354, -66.1626903);
@@ -91,8 +123,8 @@ const cochabambaWebPlannerConfig = TrufiPlannerConfig.remote(
 // Routing engines
 final List<IRoutingProvider> _routingEngines = [
   // Offline routing via GTFS (mobile) / online via server (web)
-  if (!kIsWeb) TrufiPlannerProvider(config: cochabambaPlannerConfig),
-  if (kIsWeb) TrufiPlannerProvider(config: cochabambaWebPlannerConfig),
+  if (!kIsWeb) _PlannerWithTrufiBol(config: cochabambaPlannerConfig),
+  if (kIsWeb) _PlannerWithTrufiBol(config: cochabambaWebPlannerConfig),
   // Online routing via OTP 2.8.1
   Otp28RoutingProvider(
     endpoint: _otp281Endpoint,
@@ -453,6 +485,8 @@ void main() {
         // bundled GTFS of the offline planner (trufi-core#1006). Same
         // reason as the handler above: no local planner on web, no screen.
         if (!kIsWeb) NearbyLinesTrufiScreen(),
+        if (_trufiBolClient != null)
+          TrufiBolNoticesScreen(client: _trufiBolClient!),
         FaresTrufiScreen(config: cochabambaFaresConfig),
         FeedbackTrufiScreen(config: FeedbackConfig(feedbackUrl: _feedbackUrl)),
         SettingsTrufiScreen(),

@@ -45,5 +45,11 @@
   "faresDisability": "Person with a disability",
   "@faresDisability": { "description": "Fare category for people with a disability" },
   "faresCercadoNotes": "Provisional fare in force for urban services inside the Cercado. The amount charged by some operators may differ.",
-  "@faresCercadoNotes": { "description": "Tips card under the fare cards: provisional tariff disclaimer" }
+  "@faresCercadoNotes": { "description": "Tips card under the fare cards: provisional tariff disclaimer" },
+  "noticesTitle": "Transport notices",
+  "noticesEmpty": "There are no transport notices for this area.",
+  "noticesError": "Could not load notices.",
+  "noticesRetry": "Retry",
+  "noticesUpcoming": "Upcoming",
+  "noticesActive": "Active"
 }

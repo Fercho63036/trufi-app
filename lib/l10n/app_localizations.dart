@@ -234,6 +234,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Provisional fare in force for urban services inside the Cercado. The amount charged by some operators may differ.'**
   String get faresCercadoNotes;
+
+  /// No description provided for @noticesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Transport notices'**
+  String get noticesTitle;
+
+  /// No description provided for @noticesEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'There are no transport notices for this area.'**
+  String get noticesEmpty;
+
+  /// No description provided for @noticesError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load notices.'**
+  String get noticesError;
+
+  /// No description provided for @noticesRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get noticesRetry;
+
+  /// No description provided for @noticesUpcoming.
+  ///
+  /// In en, this message translates to:
+  /// **'Upcoming'**
+  String get noticesUpcoming;
+
+  /// No description provided for @noticesActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Active'**
+  String get noticesActive;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

@@ -76,4 +76,22 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get faresCercadoNotes => 'Tarifa provisional vigente para servicios urbanos dentro del Cercado. El monto cobrado en algunos operadores puede diferir.';
+
+  @override
+  String get noticesTitle => 'Avisos de transporte';
+
+  @override
+  String get noticesEmpty => 'No hay avisos de transporte para esta zona.';
+
+  @override
+  String get noticesError => 'No se pudieron cargar los avisos.';
+
+  @override
+  String get noticesRetry => 'Reintentar';
+
+  @override
+  String get noticesUpcoming => 'Próximamente';
+
+  @override
+  String get noticesActive => 'Vigente';
 }

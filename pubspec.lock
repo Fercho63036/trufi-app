@@ -1054,171 +1054,171 @@ packages:
     dependency: "direct main"
     description:
       path: "packages/screens/trufi_core_about"
-      ref: "v5.37.1"
-      resolved-ref: "998d4ad7d0e23f185de6448e7485b8cb810962ad"
-      url: "https://github.com/trufi-association/trufi-core.git"
+      ref: "094d203b2d062286c57a1e5c83536fd3b95d203f"
+      resolved-ref: "094d203b2d062286c57a1e5c83536fd3b95d203f"
+      url: "https://github.com/Fercho63036/trufi-core.git"
     source: git
     version: "1.0.0"
   trufi_core_base_widgets:
     dependency: "direct overridden"
     description:
       path: "packages/trufi_core_base_widgets"
-      ref: "v5.37.1"
-      resolved-ref: "998d4ad7d0e23f185de6448e7485b8cb810962ad"
-      url: "https://github.com/trufi-association/trufi-core.git"
+      ref: "094d203b2d062286c57a1e5c83536fd3b95d203f"
+      resolved-ref: "094d203b2d062286c57a1e5c83536fd3b95d203f"
+      url: "https://github.com/Fercho63036/trufi-core.git"
     source: git
     version: "1.0.0"
   trufi_core_custom_material:
     dependency: "direct overridden"
     description:
       path: "packages/trufi_core_custom_material"
-      ref: "v5.37.1"
-      resolved-ref: "998d4ad7d0e23f185de6448e7485b8cb810962ad"
-      url: "https://github.com/trufi-association/trufi-core.git"
+      ref: "094d203b2d062286c57a1e5c83536fd3b95d203f"
+      resolved-ref: "094d203b2d062286c57a1e5c83536fd3b95d203f"
+      url: "https://github.com/Fercho63036/trufi-core.git"
     source: git
     version: "1.0.0"
   trufi_core_fares:
     dependency: "direct main"
     description:
       path: "packages/screens/trufi_core_fares"
-      ref: "v5.37.1"
-      resolved-ref: "998d4ad7d0e23f185de6448e7485b8cb810962ad"
-      url: "https://github.com/trufi-association/trufi-core.git"
+      ref: "094d203b2d062286c57a1e5c83536fd3b95d203f"
+      resolved-ref: "094d203b2d062286c57a1e5c83536fd3b95d203f"
+      url: "https://github.com/Fercho63036/trufi-core.git"
     source: git
     version: "1.0.0"
   trufi_core_feedback:
     dependency: "direct main"
     description:
       path: "packages/screens/trufi_core_feedback"
-      ref: "v5.37.1"
-      resolved-ref: "998d4ad7d0e23f185de6448e7485b8cb810962ad"
-      url: "https://github.com/trufi-association/trufi-core.git"
+      ref: "094d203b2d062286c57a1e5c83536fd3b95d203f"
+      resolved-ref: "094d203b2d062286c57a1e5c83536fd3b95d203f"
+      url: "https://github.com/Fercho63036/trufi-core.git"
     source: git
     version: "1.0.0"
   trufi_core_home_screen:
     dependency: "direct main"
     description:
       path: "packages/screens/trufi_core_home_screen"
-      ref: "v5.37.1"
-      resolved-ref: "998d4ad7d0e23f185de6448e7485b8cb810962ad"
-      url: "https://github.com/trufi-association/trufi-core.git"
+      ref: "094d203b2d062286c57a1e5c83536fd3b95d203f"
+      resolved-ref: "094d203b2d062286c57a1e5c83536fd3b95d203f"
+      url: "https://github.com/Fercho63036/trufi-core.git"
     source: git
     version: "1.0.0"
   trufi_core_interfaces:
     dependency: "direct main"
     description:
       path: "packages/trufi_core_interfaces"
-      ref: "v5.37.1"
-      resolved-ref: "998d4ad7d0e23f185de6448e7485b8cb810962ad"
-      url: "https://github.com/trufi-association/trufi-core.git"
+      ref: "094d203b2d062286c57a1e5c83536fd3b95d203f"
+      resolved-ref: "094d203b2d062286c57a1e5c83536fd3b95d203f"
+      url: "https://github.com/Fercho63036/trufi-core.git"
     source: git
     version: "1.0.0"
   trufi_core_maps:
     dependency: "direct main"
     description:
       path: "packages/trufi_core_maps"
-      ref: "v5.37.1"
-      resolved-ref: "998d4ad7d0e23f185de6448e7485b8cb810962ad"
-      url: "https://github.com/trufi-association/trufi-core.git"
+      ref: "094d203b2d062286c57a1e5c83536fd3b95d203f"
+      resolved-ref: "094d203b2d062286c57a1e5c83536fd3b95d203f"
+      url: "https://github.com/Fercho63036/trufi-core.git"
     source: git
     version: "1.0.0"
   trufi_core_navigation:
     dependency: "direct main"
     description:
       path: "packages/trufi_core_navigation"
-      ref: "v5.37.1"
-      resolved-ref: "998d4ad7d0e23f185de6448e7485b8cb810962ad"
-      url: "https://github.com/trufi-association/trufi-core.git"
+      ref: "094d203b2d062286c57a1e5c83536fd3b95d203f"
+      resolved-ref: "094d203b2d062286c57a1e5c83536fd3b95d203f"
+      url: "https://github.com/Fercho63036/trufi-core.git"
     source: git
     version: "1.0.0"
   trufi_core_planner:
     dependency: "direct overridden"
     description:
       path: "packages/trufi_core_planner"
-      ref: "v5.37.1"
-      resolved-ref: "998d4ad7d0e23f185de6448e7485b8cb810962ad"
-      url: "https://github.com/trufi-association/trufi-core.git"
+      ref: "094d203b2d062286c57a1e5c83536fd3b95d203f"
+      resolved-ref: "094d203b2d062286c57a1e5c83536fd3b95d203f"
+      url: "https://github.com/Fercho63036/trufi-core.git"
     source: git
     version: "1.0.0"
   trufi_core_poi_layers:
     dependency: "direct main"
     description:
       path: "packages/trufi_core_poi_layers"
-      ref: "v5.37.1"
-      resolved-ref: "998d4ad7d0e23f185de6448e7485b8cb810962ad"
-      url: "https://github.com/trufi-association/trufi-core.git"
+      ref: "094d203b2d062286c57a1e5c83536fd3b95d203f"
+      resolved-ref: "094d203b2d062286c57a1e5c83536fd3b95d203f"
+      url: "https://github.com/Fercho63036/trufi-core.git"
     source: git
     version: "1.0.0"
   trufi_core_routing:
     dependency: "direct main"
     description:
       path: "packages/trufi_core_routing"
-      ref: "v5.37.1"
-      resolved-ref: "998d4ad7d0e23f185de6448e7485b8cb810962ad"
-      url: "https://github.com/trufi-association/trufi-core.git"
+      ref: "094d203b2d062286c57a1e5c83536fd3b95d203f"
+      resolved-ref: "094d203b2d062286c57a1e5c83536fd3b95d203f"
+      url: "https://github.com/Fercho63036/trufi-core.git"
     source: git
     version: "1.0.0"
   trufi_core_routing_ui:
     dependency: "direct overridden"
     description:
       path: "packages/trufi_core_routing_ui"
-      ref: "v5.37.1"
-      resolved-ref: "998d4ad7d0e23f185de6448e7485b8cb810962ad"
-      url: "https://github.com/trufi-association/trufi-core.git"
+      ref: "094d203b2d062286c57a1e5c83536fd3b95d203f"
+      resolved-ref: "094d203b2d062286c57a1e5c83536fd3b95d203f"
+      url: "https://github.com/Fercho63036/trufi-core.git"
     source: git
     version: "1.0.0"
   trufi_core_saved_places:
     dependency: "direct main"
     description:
       path: "packages/screens/trufi_core_saved_places"
-      ref: "v5.37.1"
-      resolved-ref: "998d4ad7d0e23f185de6448e7485b8cb810962ad"
-      url: "https://github.com/trufi-association/trufi-core.git"
+      ref: "094d203b2d062286c57a1e5c83536fd3b95d203f"
+      resolved-ref: "094d203b2d062286c57a1e5c83536fd3b95d203f"
+      url: "https://github.com/Fercho63036/trufi-core.git"
     source: git
     version: "1.0.0"
   trufi_core_search_locations:
     dependency: "direct main"
     description:
       path: "packages/trufi_core_search_locations"
-      ref: "v5.37.1"
-      resolved-ref: "998d4ad7d0e23f185de6448e7485b8cb810962ad"
-      url: "https://github.com/trufi-association/trufi-core.git"
+      ref: "094d203b2d062286c57a1e5c83536fd3b95d203f"
+      resolved-ref: "094d203b2d062286c57a1e5c83536fd3b95d203f"
+      url: "https://github.com/Fercho63036/trufi-core.git"
     source: git
     version: "1.0.0"
   trufi_core_settings:
     dependency: "direct main"
     description:
       path: "packages/screens/trufi_core_settings"
-      ref: "v5.37.1"
-      resolved-ref: "998d4ad7d0e23f185de6448e7485b8cb810962ad"
-      url: "https://github.com/trufi-association/trufi-core.git"
+      ref: "094d203b2d062286c57a1e5c83536fd3b95d203f"
+      resolved-ref: "094d203b2d062286c57a1e5c83536fd3b95d203f"
+      url: "https://github.com/Fercho63036/trufi-core.git"
     source: git
     version: "1.0.0"
   trufi_core_transport_list:
     dependency: "direct main"
     description:
       path: "packages/screens/trufi_core_transport_list"
-      ref: "v5.37.1"
-      resolved-ref: "998d4ad7d0e23f185de6448e7485b8cb810962ad"
-      url: "https://github.com/trufi-association/trufi-core.git"
+      ref: "094d203b2d062286c57a1e5c83536fd3b95d203f"
+      resolved-ref: "094d203b2d062286c57a1e5c83536fd3b95d203f"
+      url: "https://github.com/Fercho63036/trufi-core.git"
     source: git
     version: "1.0.0"
   trufi_core_ui:
     dependency: "direct main"
     description:
       path: "packages/trufi_core_ui"
-      ref: "v5.37.1"
-      resolved-ref: "998d4ad7d0e23f185de6448e7485b8cb810962ad"
-      url: "https://github.com/trufi-association/trufi-core.git"
+      ref: "094d203b2d062286c57a1e5c83536fd3b95d203f"
+      resolved-ref: "094d203b2d062286c57a1e5c83536fd3b95d203f"
+      url: "https://github.com/Fercho63036/trufi-core.git"
     source: git
     version: "1.0.0"
   trufi_core_utils:
     dependency: "direct main"
     description:
       path: "packages/trufi_core_utils"
-      ref: "v5.37.1"
-      resolved-ref: "998d4ad7d0e23f185de6448e7485b8cb810962ad"
-      url: "https://github.com/trufi-association/trufi-core.git"
+      ref: "094d203b2d062286c57a1e5c83536fd3b95d203f"
+      resolved-ref: "094d203b2d062286c57a1e5c83536fd3b95d203f"
+      url: "https://github.com/Fercho63036/trufi-core.git"
     source: git
     version: "1.0.0"
   typed_data:

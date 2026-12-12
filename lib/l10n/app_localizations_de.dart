@@ -76,4 +76,22 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get faresCercadoNotes => 'Vorläufiger Tarif für städtische Verkehrsdienste innerhalb des Cercado. Der von einzelnen Betreibern verlangte Betrag kann abweichen.';
+
+  @override
+  String get noticesTitle => 'Verkehrsmeldungen';
+
+  @override
+  String get noticesEmpty => 'Für dieses Gebiet liegen keine Verkehrsmeldungen vor.';
+
+  @override
+  String get noticesError => 'Meldungen konnten nicht geladen werden.';
+
+  @override
+  String get noticesRetry => 'Erneut versuchen';
+
+  @override
+  String get noticesUpcoming => 'Demnächst';
+
+  @override
+  String get noticesActive => 'Aktiv';
 }
