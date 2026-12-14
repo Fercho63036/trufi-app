@@ -1,4 +1,5 @@
-import 'package:flutter/foundation.dart' show kIsWeb, visibleForTesting;
+import 'package:flutter/foundation.dart'
+    show kIsWeb, visibleForTesting, defaultTargetPlatform;
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:latlong2/latlong.dart';
@@ -25,6 +26,8 @@ import 'package:trufi_core_ui/trufi_core_ui.dart';
 import 'package:trufi_core_utils/trufi_core_utils.dart' show OverlayManager;
 
 import 'l10n/app_localizations.dart';
+import 'config/trufibol_integration.dart';
+import 'config/trufibol_consent.dart';
 
 // ============ CONFIGURATION ============
 // From input/domains.txt
@@ -89,10 +92,13 @@ const cochabambaWebPlannerConfig = TrufiPlannerConfig.remote(
 );
 
 // Routing engines
+final _trufiPlanner = TrufiPlannerProvider(
+  config: kIsWeb ? cochabambaWebPlannerConfig : cochabambaPlannerConfig,
+);
+
 final List<IRoutingProvider> _routingEngines = [
   // Offline routing via GTFS (mobile) / online via server (web)
-  if (!kIsWeb) TrufiPlannerProvider(config: cochabambaPlannerConfig),
-  if (kIsWeb) TrufiPlannerProvider(config: cochabambaWebPlannerConfig),
+  _trufiPlanner,
   // Online routing via OTP 2.8.1
   Otp28RoutingProvider(
     endpoint: _otp281Endpoint,
@@ -307,8 +313,40 @@ final FaresConfig cochabambaFaresConfig = FaresConfig(
 );
 // ========================================
 
-void main() {
-  runTrufiApp(
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  final settings = TrufiBolSettings.fromEnvironment();
+  final eligible = settings.isEligible(
+    isWeb: kIsWeb,
+    platform: defaultTargetPlatform,
+  );
+  final consent = eligible && await requestTrufiBolSessionConsent();
+  final integration = TrufiBolIntegration.create(
+    settings: settings,
+    consentGranted: consent,
+    isWeb: kIsWeb,
+    platform: defaultTargetPlatform,
+    geometryResolverFactory: () =>
+        createCochabambaGeometryResolver(_trufiPlanner),
+  );
+  await runTrufiApp(createAppConfiguration(integration));
+}
+
+/// Borrows the registered planner's data; the resolver owns no planner or ZIP.
+@visibleForTesting
+GtfsTrufiBolGeometryResolver createCochabambaGeometryResolver(
+  TrufiPlannerProvider localPlanner,
+) => GtfsTrufiBolGeometryResolver.cochabamba(
+  loadData: () async {
+    await localPlanner.dataSource.preload();
+    final data = localPlanner.dataSource.data;
+    if (data == null) throw StateError('Local GTFS unavailable');
+    return data;
+  },
+);
+
+@visibleForTesting
+AppConfiguration createAppConfiguration(TrufiBolIntegration integration) =>
     AppConfiguration(
       appName: _appName,
       deepLinkScheme: _deepLinkScheme,
@@ -362,6 +400,11 @@ void main() {
         ],
       ),
       providers: [
+        Provider<TrufiBolIntegration>(
+          lazy: false,
+          create: (_) => integration,
+          dispose: (_, owner) => owner.dispose(),
+        ),
         ChangeNotifierProvider(
           create: (_) => MapEngineManager(
             engines: _mapEngines,
@@ -399,6 +442,7 @@ void main() {
       ],
       screens: [
         HomeScreenTrufiScreen(
+          trufiBol: integration.homeConfig,
           config: HomeScreenConfig(
             appName: _appName,
             deepLinkScheme: _deepLinkScheme,
@@ -465,6 +509,4 @@ void main() {
           ),
         ),
       ],
-    ),
-  );
-}
+    );

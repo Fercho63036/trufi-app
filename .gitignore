@@ -43,3 +43,9 @@ app.*.map.json
 /android/app/debug
 /android/app/profile
 /android/app/release
+
+# Temporary sibling-checkout resolution for TrufiBol development
+/pubspec_overrides.yaml
+
+# Private local TrufiBol configuration
+/.env

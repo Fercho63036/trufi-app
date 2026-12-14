@@ -22,5 +22,9 @@
   "faresPrimaryStudent": "Grundschüler",
   "faresSenior": "Senioren",
   "faresDisability": "Menschen mit Behinderung",
-  "faresCercadoNotes": "Vorläufiger Tarif für städtische Verkehrsdienste innerhalb des Cercado. Der von einzelnen Betreibern verlangte Betrag kann abweichen."
+  "faresCercadoNotes": "Vorläufiger Tarif für städtische Verkehrsdienste innerhalb des Cercado. Der von einzelnen Betreibern verlangte Betrag kann abweichen.",
+  "trufiBolConsentTitle": "Ankünfte mit TrufiBol",
+  "trufiBolConsentBody": "Für Ankünfte in deiner Nähe sendet Trufi deine Koordinaten an TrufiBol (api.trufibol.com), während du diese Funktion im Vordergrund verwendest. Kommunale Meldungen verwenden die konfigurierte Gemeinde. Die Zustimmung gilt für diese Sitzung; die Standortberechtigung wird separat angefragt. Du kannst den Routenplaner ohne TrufiBol weiter verwenden.",
+  "trufiBolConsentAccept": "Für diese Sitzung zustimmen",
+  "trufiBolConsentDecline": "Ohne TrufiBol fortfahren"
 }

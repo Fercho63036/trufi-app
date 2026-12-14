@@ -1,0 +1,97 @@
+import 'package:flutter/foundation.dart';
+import 'package:trufi_core_home_screen/trufi_core_home_screen.dart';
+import 'package:trufi_core_trufibol/trufi_core_trufibol.dart';
+
+/// Host-only switches. Credentials must come from private test configuration.
+class TrufiBolSettings {
+  const TrufiBolSettings({
+    this.enabled = false,
+    this.apiKey = '',
+    this.noticesEnabled = false,
+    this.municipio,
+  });
+
+  factory TrufiBolSettings.fromEnvironment() => TrufiBolSettings(
+    enabled: const bool.fromEnvironment('TRUFIBOL_ENABLED'),
+    apiKey: const String.fromEnvironment('TRUFIBOL_API_KEY'),
+    noticesEnabled: const bool.fromEnvironment('TRUFIBOL_NOTICES_ENABLED'),
+    municipio: int.tryParse(const String.fromEnvironment('TRUFIBOL_MUNICIPIO')),
+  );
+
+  final bool enabled;
+  final String apiKey;
+  final bool noticesEnabled;
+  final int? municipio;
+
+  bool isEligible({required bool isWeb, required TargetPlatform platform}) =>
+      enabled &&
+      !isWeb &&
+      platform == TargetPlatform.android &&
+      apiKey.startsWith('tt_') &&
+      apiKey.length > 3 &&
+      !apiKey.contains(RegExp(r'\s'));
+}
+
+/// One host-owned set of services, shared across every HomeScreen panel.
+class TrufiBolIntegration {
+  TrufiBolIntegration._(this.homeConfig, this._repository, this._client);
+
+  factory TrufiBolIntegration.create({
+    required TrufiBolSettings settings,
+    required bool consentGranted,
+    required bool isWeb,
+    required TargetPlatform platform,
+    TrufiBolClock? clock,
+    TrufiBolApiClient Function(TrufiBolConfig)? clientFactory,
+    TrufiBolRepository Function(TrufiBolApiClient)? repositoryFactory,
+    // Called once after consent/eligibility; shared by every panel session.
+    TrufiBolGeometryResolver Function()? geometryResolverFactory,
+  }) {
+    if (!consentGranted ||
+        !settings.isEligible(isWeb: isWeb, platform: platform)) {
+      return TrufiBolIntegration._(null, null, null);
+    }
+    final config = TrufiBolConfig(
+      authorizationProvider: () => settings.apiKey,
+      clock: clock,
+    );
+    final client =
+        clientFactory?.call(config) ?? TrufiBolApiClient(config: config);
+    final repository =
+        repositoryFactory?.call(client) ??
+        TrufiBolRepositoryImpl(client: client);
+    final municipio = settings.municipio;
+    return TrufiBolIntegration._(
+      HomeScreenTrufiBolConfig(
+        repository: repository,
+        geometryResolver: geometryResolverFactory?.call(),
+        pollingInterval: config.pollingInterval,
+        clock: config.clock,
+        notices:
+            settings.noticesEnabled &&
+                municipio != null &&
+                municipio > 0 &&
+                municipio <= 9007199254740991
+            ? TrufiBolNoticesConfig(municipio: municipio)
+            : null,
+      ),
+      repository,
+      client,
+    );
+  }
+
+  final HomeScreenTrufiBolConfig? homeConfig;
+  final TrufiBolRepository? _repository;
+  final TrufiBolApiClient? _client;
+  bool _disposed = false;
+
+  void dispose() {
+    if (_disposed) return;
+    _disposed = true;
+    try {
+      _repository?.dispose();
+    } finally {
+      _client?.dispose();
+    }
+  }
+}
