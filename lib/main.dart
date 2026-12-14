@@ -27,7 +27,7 @@ import 'package:trufi_core_utils/trufi_core_utils.dart' show OverlayManager;
 
 import 'l10n/app_localizations.dart';
 import 'config/trufibol_integration.dart';
-import 'config/trufibol_consent.dart';
+import 'config/trufibol_home_screen.dart';
 
 // ============ CONFIGURATION ============
 // From input/domains.txt
@@ -316,14 +316,8 @@ final FaresConfig cochabambaFaresConfig = FaresConfig(
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   final settings = TrufiBolSettings.fromEnvironment();
-  final eligible = settings.isEligible(
-    isWeb: kIsWeb,
-    platform: defaultTargetPlatform,
-  );
-  final consent = eligible && await requestTrufiBolSessionConsent();
   final integration = TrufiBolIntegration.create(
     settings: settings,
-    consentGranted: consent,
     isWeb: kIsWeb,
     platform: defaultTargetPlatform,
     geometryResolverFactory: () =>
@@ -441,7 +435,7 @@ AppConfiguration createAppConfiguration(TrufiBolIntegration integration) =>
         ),
       ],
       screens: [
-        HomeScreenTrufiScreen(
+        TrufiBolHomeScreen(
           trufiBol: integration.homeConfig,
           config: HomeScreenConfig(
             appName: _appName,

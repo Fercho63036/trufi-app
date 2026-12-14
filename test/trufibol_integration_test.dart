@@ -2,9 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:provider/provider.dart';
-import 'package:trufi/config/trufibol_consent.dart';
 import 'package:trufi/config/trufibol_integration.dart';
-import 'package:trufi/l10n/app_localizations.dart';
 import 'package:trufi/main.dart';
 import 'package:trufi_core_home_screen/trufi_core_home_screen.dart';
 import 'package:trufi_core_routing/trufi_core_routing.dart';
@@ -44,7 +42,6 @@ class RecordingClient extends TrufiBolApiClient {
 
 TrufiBolIntegration _create({
   TrufiBolSettings settings = _testSettings,
-  bool consent = true,
   bool web = false,
   TargetPlatform platform = TargetPlatform.android,
   FakeRepository? repository,
@@ -52,7 +49,6 @@ TrufiBolIntegration _create({
   TrufiBolGeometryResolver Function()? geometryResolverFactory,
 }) => TrufiBolIntegration.create(
   settings: settings,
-  consentGranted: consent,
   isWeb: web,
   platform: platform,
   geometryResolverFactory: geometryResolverFactory,
@@ -180,18 +176,6 @@ void main() {
     });
   }
 
-  test('without consent no private services are constructed', () {
-    final events = <String>[];
-    final integration = _create(
-      consent: false,
-      events: events,
-      geometryResolverFactory: () => throw StateError('Consent required'),
-    );
-    expect(integration.homeConfig, isNull);
-    integration.dispose();
-    expect(events, isEmpty);
-  });
-
   test('web and unvalidated native platforms remain disabled', () {
     final events = <String>[];
     final web = _create(
@@ -239,7 +223,7 @@ void main() {
         config.screens.map((s) => s.id).toSet().length,
         config.screens.length,
       );
-      final disabled = _create(consent: false);
+      final disabled = _create(settings: const TrufiBolSettings());
       expect(
         config.screens.map((s) => s.id).toList(),
         createAppConfiguration(disabled).screens.map((s) => s.id).toList(),
@@ -257,7 +241,6 @@ void main() {
     TrufiBolConfig? dataConfig;
     final integration = TrufiBolIntegration.create(
       settings: _testSettings,
-      consentGranted: true,
       isWeb: false,
       platform: TargetPlatform.android,
       clock: clock,
@@ -333,30 +316,4 @@ void main() {
     integration.dispose();
     expect(events, ['created', 'repository', 'client']);
   });
-
-  for (final accepted in [true, false]) {
-    testWidgets('consent $accepted is explicit and session only', (
-      tester,
-    ) async {
-      final decisions = <bool>[];
-      await tester.pumpWidget(TrufiBolConsentApp(onDecision: decisions.add));
-      await tester.pumpAndSettle();
-      expect(decisions, isEmpty);
-      final l10n = lookupAppLocalizations(const Locale('es'));
-      expect(find.text(l10n.trufiBolConsentBody), findsOneWidget);
-      final button = find.text(
-        accepted ? l10n.trufiBolConsentAccept : l10n.trufiBolConsentDecline,
-      );
-      await tester.tap(button);
-      await tester.pump();
-      expect(decisions, [accepted]);
-      await tester.tap(button);
-      expect(decisions, [accepted]);
-      await tester.pumpWidget(const SizedBox());
-      await tester.pumpWidget(TrufiBolConsentApp(onDecision: decisions.add));
-      await tester.pumpAndSettle();
-      expect(find.text(l10n.trufiBolConsentAccept), findsOneWidget);
-      expect(decisions, [accepted]);
-    });
-  }
 }

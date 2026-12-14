@@ -174,7 +174,15 @@ resultados remotos/OTP sin identidad suficiente conservan su presentación norma
 Los avisos siguen sujetos a su configuración explícita. La espera estimada no se
 suma a la duración del viaje y el recorrido dibujado no representa GPS vehicular.
 
-La configuración persiste en el archivo; el consentimiento sigue siendo por sesión.
+La app abre directamente HomeScreen. TrufiBol se inicializa automáticamente cuando
+está habilitado y la clave es válida, sin pantalla de aceptación ni registro de
+consentimiento. No consulta llegadas al iniciar ni al restaurar un viaje guardado:
+las consultas comienzan al planificar un viaje nuevo (incluida la selección
+automática del primer itinerario) o al seleccionar un itinerario compatible,
+incluso si vuelves a elegir el restaurado. La política de privacidad explica el
+envío del punto de abordaje y la identidad de ruta a TrufiBol. Los permisos nativos
+de ubicación se mantienen separados y no representan aceptación de TrufiBol.
+La configuración persiste en el archivo.
 Sin clave o con la función apagada continúa el planificador habitual. Tras editar
 `.env`, termina la ejecución y vuelve a lanzar el script; hot reload no recarga los
 defines. Los avisos requieren además municipio confirmado y activación explícita.

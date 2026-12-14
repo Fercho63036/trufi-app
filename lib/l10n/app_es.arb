@@ -22,9 +22,5 @@
   "faresPrimaryStudent": "Estudiante de primaria",
   "faresSenior": "Adulto mayor",
   "faresDisability": "Persona con discapacidad",
-  "faresCercadoNotes": "Tarifa provisional vigente para servicios urbanos dentro del Cercado. El monto cobrado en algunos operadores puede diferir.",
-  "trufiBolConsentTitle": "Llegadas con TrufiBol",
-  "trufiBolConsentBody": "Para consultar llegadas cercanas, Trufi enviará tus coordenadas a TrufiBol (api.trufibol.com) mientras uses esta función en primer plano. Los avisos municipales usan el municipio configurado. Aceptar habilita estas consultas durante esta sesión; los permisos de ubicación se solicitan por separado. Puedes continuar usando el planificador sin habilitar TrufiBol.",
-  "trufiBolConsentAccept": "Aceptar durante esta sesión",
-  "trufiBolConsentDecline": "Continuar sin TrufiBol"
+  "faresCercadoNotes": "Tarifa provisional vigente para servicios urbanos dentro del Cercado. El monto cobrado en algunos operadores puede diferir."
 }

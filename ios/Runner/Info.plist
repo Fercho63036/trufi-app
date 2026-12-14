@@ -74,7 +74,7 @@
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>Trufi uses your location while the app is open to show your position on the map, find nearby bus stops, and plan routes that start from where you are. When you choose online services, location coordinates are sent to their providers to answer your request. If TrufiBol arrivals are enabled and you consent, your coordinates are sent to TrufiBol while you use that feature in the foreground.</string>
+	<string>Trufi uses your location while the app is open to show your position on the map, find nearby bus stops, and plan routes that start from where you are. When you choose online services, location coordinates are sent to their providers to answer your request. For TrufiBol arrivals, the planned boarding point coordinates are sent to TrufiBol for the selected compatible itinerary after you plan or choose a trip, while the app is in the foreground.</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>

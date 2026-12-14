@@ -234,30 +234,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Provisional fare in force for urban services inside the Cercado. The amount charged by some operators may differ.'**
   String get faresCercadoNotes;
-
-  /// No description provided for @trufiBolConsentTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Arrivals with TrufiBol'**
-  String get trufiBolConsentTitle;
-
-  /// No description provided for @trufiBolConsentBody.
-  ///
-  /// In en, this message translates to:
-  /// **'To find nearby arrivals, Trufi will send your coordinates to TrufiBol (api.trufibol.com) while you use this feature in the foreground. Municipal notices use the configured municipality. Accepting enables these queries for this session; location permission is requested separately. You can continue using the planner without enabling TrufiBol.'**
-  String get trufiBolConsentBody;
-
-  /// No description provided for @trufiBolConsentAccept.
-  ///
-  /// In en, this message translates to:
-  /// **'Accept for this session'**
-  String get trufiBolConsentAccept;
-
-  /// No description provided for @trufiBolConsentDecline.
-  ///
-  /// In en, this message translates to:
-  /// **'Continue without TrufiBol'**
-  String get trufiBolConsentDecline;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

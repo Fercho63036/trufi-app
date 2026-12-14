@@ -38,17 +38,15 @@ class TrufiBolIntegration {
 
   factory TrufiBolIntegration.create({
     required TrufiBolSettings settings,
-    required bool consentGranted,
     required bool isWeb,
     required TargetPlatform platform,
     TrufiBolClock? clock,
     TrufiBolApiClient Function(TrufiBolConfig)? clientFactory,
     TrufiBolRepository Function(TrufiBolApiClient)? repositoryFactory,
-    // Called once after consent/eligibility; shared by every panel session.
+    // Called once after eligibility; shared by every panel session.
     TrufiBolGeometryResolver Function()? geometryResolverFactory,
   }) {
-    if (!consentGranted ||
-        !settings.isEligible(isWeb: isWeb, platform: platform)) {
+    if (!settings.isEligible(isWeb: isWeb, platform: platform)) {
       return TrufiBolIntegration._(null, null, null);
     }
     final config = TrufiBolConfig(

@@ -76,16 +76,4 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get faresCercadoNotes => 'Tarifa provisional vigente para servicios urbanos dentro del Cercado. El monto cobrado en algunos operadores puede diferir.';
-
-  @override
-  String get trufiBolConsentTitle => 'Llegadas con TrufiBol';
-
-  @override
-  String get trufiBolConsentBody => 'Para consultar llegadas cercanas, Trufi enviará tus coordenadas a TrufiBol (api.trufibol.com) mientras uses esta función en primer plano. Los avisos municipales usan el municipio configurado. Aceptar habilita estas consultas durante esta sesión; los permisos de ubicación se solicitan por separado. Puedes continuar usando el planificador sin habilitar TrufiBol.';
-
-  @override
-  String get trufiBolConsentAccept => 'Aceptar durante esta sesión';
-
-  @override
-  String get trufiBolConsentDecline => 'Continuar sin TrufiBol';
 }

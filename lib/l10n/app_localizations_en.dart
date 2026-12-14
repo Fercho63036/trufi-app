@@ -76,16 +76,4 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get faresCercadoNotes => 'Provisional fare in force for urban services inside the Cercado. The amount charged by some operators may differ.';
-
-  @override
-  String get trufiBolConsentTitle => 'Arrivals with TrufiBol';
-
-  @override
-  String get trufiBolConsentBody => 'To find nearby arrivals, Trufi will send your coordinates to TrufiBol (api.trufibol.com) while you use this feature in the foreground. Municipal notices use the configured municipality. Accepting enables these queries for this session; location permission is requested separately. You can continue using the planner without enabling TrufiBol.';
-
-  @override
-  String get trufiBolConsentAccept => 'Accept for this session';
-
-  @override
-  String get trufiBolConsentDecline => 'Continue without TrufiBol';
 }

@@ -76,16 +76,4 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get faresCercadoNotes => 'Vorläufiger Tarif für städtische Verkehrsdienste innerhalb des Cercado. Der von einzelnen Betreibern verlangte Betrag kann abweichen.';
-
-  @override
-  String get trufiBolConsentTitle => 'Ankünfte mit TrufiBol';
-
-  @override
-  String get trufiBolConsentBody => 'Für Ankünfte in deiner Nähe sendet Trufi deine Koordinaten an TrufiBol (api.trufibol.com), während du diese Funktion im Vordergrund verwendest. Kommunale Meldungen verwenden die konfigurierte Gemeinde. Die Zustimmung gilt für diese Sitzung; die Standortberechtigung wird separat angefragt. Du kannst den Routenplaner ohne TrufiBol weiter verwenden.';
-
-  @override
-  String get trufiBolConsentAccept => 'Für diese Sitzung zustimmen';
-
-  @override
-  String get trufiBolConsentDecline => 'Ohne TrufiBol fortfahren';
 }

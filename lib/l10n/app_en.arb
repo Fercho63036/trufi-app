@@ -45,9 +45,5 @@
   "faresDisability": "Person with a disability",
   "@faresDisability": { "description": "Fare category for people with a disability" },
   "faresCercadoNotes": "Provisional fare in force for urban services inside the Cercado. The amount charged by some operators may differ.",
-  "@faresCercadoNotes": { "description": "Tips card under the fare cards: provisional tariff disclaimer" },
-  "trufiBolConsentTitle": "Arrivals with TrufiBol",
-  "trufiBolConsentBody": "To find nearby arrivals, Trufi will send your coordinates to TrufiBol (api.trufibol.com) while you use this feature in the foreground. Municipal notices use the configured municipality. Accepting enables these queries for this session; location permission is requested separately. You can continue using the planner without enabling TrufiBol.",
-  "trufiBolConsentAccept": "Accept for this session",
-  "trufiBolConsentDecline": "Continue without TrufiBol"
+  "@faresCercadoNotes": { "description": "Tips card under the fare cards: provisional tariff disclaimer" }
 }
