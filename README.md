@@ -125,41 +125,39 @@ assets/
    flutter run -d chrome
    ```
 
-### TrufiBol: configuración local para Android (hasta fase 5A.1)
+### TrufiBol en Android e iOS
 
-Esta prueba utiliza Flutter **3.47.9**, instalado en
-`/Users/ferchopv/development/flutter/bin`, y los paquetes locales de `../trufi-core`
-configurados mediante `pubspec_overrides.yaml`. No cambia la versión del CI.
-
-Este punto de restauración depende del commit local de `trufi-core`
-`2fb544202d7eb891a9d3cc95eac6017496393dee`
-(`feat: integrate TrufiBol arrivals into trip planning`). Para reproducirlo se
-requiere ese checkout hermano y los overrides locales de sus 20 paquetes;
-`pubspec_overrides.yaml` permanece privado y no se versiona. Las dependencias Git
-declaradas conservan `v5.37.1`; `trufi_core_trufibol` todavía no está publicado.
-Por tanto, los manifiestos públicos por sí solos aún no permiten instalar esta
-integración. La resolución local de `pubspec.lock` se conserva en el equipo y se
-excluye de este commit; el lockfile versionado corresponde a la base anterior.
-La integración definitiva mediante forks y su lockfile reproducible quedan
-pendientes. No se deben actualizar dependencias para este punto de restauración.
+La integración GPS requiere Flutter **3.47.8** y el checkout hermano
+`../trufi-core` con la implementación GPS de la fase 5C. Resuelve sus 20
+paquetes con rutas relativas en `pubspec_overrides.yaml` y verifica
+`.dart_tool/package_config.json` después de `flutter pub get`. El archivo de
+overrides y los cambios locales de resolución en `pubspec.lock` se excluyen
+de Git. Las dependencias Git declaradas conservan `v5.37.1`.
 
 El archivo privado `.env` queda excluido de Git. Si falta, copia `.env.example` a
 `.env` y aplica `chmod 600 .env`. Introduce personalmente tu clave de consulta en
 `TRUFIBOL_API_KEY` dentro de `.env` y cambia `TRUFIBOL_ENABLED=true` cuando quieras
-probar TrufiBol. No pegues la clave en comandos, conversaciones o informes.
+probar TrufiBol. Activa también `TRUFIBOL_GPS_ENABLED=true` para seguir un
+vehículo. En iOS se requieren ambos flags. No pegues la clave en comandos,
+conversaciones o informes.
 Mantén `TRUFIBOL_NOTICES_ENABLED=false` y `TRUFIBOL_MUNICIPIO` vacío hasta confirmar
 el municipio con el proveedor.
 
 ```bash
-/Users/ferchopv/development/flutter/bin/flutter pub get
+flutter pub get
 ./scripts/run_trufibol_android.sh <ID_ANDROID>
 ```
 
-El identificador es opcional: sin él, Flutter realiza su selección habitual;
-selecciona un dispositivo Android. El script funciona también desde otro directorio
-usando su ruta completa. Carga automáticamente `.env` mediante
-`--dart-define-from-file`, sin dependencias adicionales ni servicios nuevos.
-Las cuatro variables conservan sus nombres existentes; `.env` no es un asset.
+El script selecciona automáticamente un único Android autorizado y usa el
+Flutter de `PATH` o `FLUTTER_BIN`. Con varios dispositivos, indica el ID exacto
+de `adb devices`. Carga `.env` mediante `--dart-define-from-file`. Para una
+prueba privada en iOS con firma configurada, usa un ID de iPhone explícito con
+`flutter run -d <ID_IOS> --dart-define-from-file=.env`.
+
+Compila Web sin `.env` ni claves de TrufiBol. El seguimiento directo sigue
+deshabilitado en el navegador. Antes de distribuir compilaciones móviles con
+seguimiento, se requiere un mecanismo que proteja la credencial de consulta,
+pues un valor de `dart-define` puede extraerse del binario.
 
 Las próximas llegadas se abren desde el itinerario seleccionado, después de
 planificar origen y destino. El resolvedor de Cochabamba comparte los datos del
@@ -172,7 +170,9 @@ Al cancelar la espera se conserva el itinerario; el botón Ir mantiene su funci�
 No hay acceso independiente de llegadas cercanas. Los itinerarios peatonales y los
 resultados remotos/OTP sin identidad suficiente conservan su presentación normal.
 Los avisos siguen sujetos a su configuración explícita. La espera estimada no se
-suma a la duración del viaje y el recorrido dibujado no representa GPS vehicular.
+suma a la duración del viaje. Tras pulsar la opción de esperar un vehículo, el
+GPS actualiza su marcador en el mapa existente cuando hay una posición vigente
+para la placa y el sentido seleccionados.
 
 La app abre directamente HomeScreen. TrufiBol se inicializa automáticamente cuando
 está habilitado y la clave es válida, sin pantalla de aceptación ni registro de

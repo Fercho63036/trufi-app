@@ -1,5 +1,9 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:provider/provider.dart';
 import 'package:trufi/config/trufibol_integration.dart';
@@ -12,6 +16,11 @@ import 'package:trufi_core_trufibol/trufi_core_trufibol.dart';
 const _testSettings = TrufiBolSettings(
   enabled: true,
   apiKey: 'tt_synthetic_test',
+);
+const _gpsSettings = TrufiBolSettings(
+  enabled: true,
+  apiKey: 'tt_synthetic_test',
+  gpsTrackingEnabled: true,
 );
 
 class FakeRepository extends Mock implements TrufiBolRepository {
@@ -197,6 +206,106 @@ void main() {
     }
     expect(events, isEmpty);
   });
+
+  test('only opted-in mobile builds with a feed resolver enable GPS', () {
+    final resolver = FakeItineraryGeometryResolver();
+    for (final platform in TargetPlatform.values) {
+      final integration = _create(
+        platform: platform,
+        settings: _gpsSettings,
+        geometryResolverFactory: () => resolver,
+      );
+      if (platform == TargetPlatform.android ||
+          platform == TargetPlatform.iOS) {
+        expect(integration.homeConfig!.gpsTrackingEnabled, isTrue);
+        expect(
+          integration.homeConfig!.effectiveItineraryResolver,
+          same(resolver),
+        );
+      } else {
+        expect(integration.homeConfig, isNull);
+      }
+      integration.dispose();
+    }
+    for (final platform in [TargetPlatform.android, TargetPlatform.iOS]) {
+      final web = _create(
+        web: true,
+        platform: platform,
+        settings: _gpsSettings,
+        geometryResolverFactory: () => throw StateError('Web is disabled'),
+      );
+      expect(web.homeConfig, isNull);
+      web.dispose();
+    }
+    final arrivalsOnly = _create(geometryResolverFactory: () => resolver);
+    final missingIdentity = _create(
+      settings: _gpsSettings,
+      geometryResolverFactory: FakeGeometryResolver.new,
+    );
+    expect(arrivalsOnly.homeConfig!.gpsTrackingEnabled, isFalse);
+    expect(missingIdentity.homeConfig!.gpsTrackingEnabled, isFalse);
+    arrivalsOnly.dispose();
+    missingIdentity.dispose();
+  });
+
+  test(
+    'injected GPS client honors Retry-After without a second request',
+    () async {
+      var now = DateTime.utc(2026, 12, 15);
+      final requests = <http.Request>[];
+      final transport = MockClient((request) async {
+        requests.add(request);
+        if (requests.length == 1) {
+          return http.Response('', 429, headers: {'retry-after': '45'});
+        }
+        return http.Response(
+          jsonEncode({
+            'type': 'FeatureCollection',
+            'generated': now.toIso8601String(),
+            'features': [],
+          }),
+          200,
+        );
+      });
+      final integration = TrufiBolIntegration.create(
+        settings: _gpsSettings,
+        isWeb: false,
+        platform: TargetPlatform.android,
+        clock: () => now,
+        clientFactory: (config) =>
+            TrufiBolApiClient(config: config, httpClient: transport),
+        geometryResolverFactory: FakeItineraryGeometryResolver.new,
+      );
+      addTearDown(transport.close);
+      addTearDown(integration.dispose);
+      final repository = integration.homeConfig!.repository;
+      final retryAt = now.add(const Duration(seconds: 45));
+      final limited = throwsA(
+        isA<TrufiBolException>()
+            .having(
+              (error) => error.kind,
+              'kind',
+              TrufiBolErrorKind.rateLimited,
+            )
+            .having((error) => error.retryAt, 'retryAt', retryAt),
+      );
+      await expectLater(repository.getVehiclePositions(osm: 101), limited);
+      now = now.add(const Duration(seconds: 44));
+      await expectLater(
+        repository.getVehiclePositions(osm: 101, refresh: true),
+        limited,
+      );
+      expect(requests, hasLength(1));
+      now = retryAt;
+      expect(
+        (await repository.getVehiclePositions(osm: 101)).data.vehicles,
+        isEmpty,
+      );
+      expect(requests, hasLength(2));
+      expect(requests.last.url.path, '/v1/vehicles.geojson');
+      expect(requests.last.url.queryParameters, {'osm': '101'});
+    },
+  );
 
   test(
     'single existing home receives shared repository and defaults',

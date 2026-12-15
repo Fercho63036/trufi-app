@@ -1,9 +1,12 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:trufi/config/trufibol_home_screen.dart';
 import 'package:trufi_core_home_screen/trufi_core_home_screen.dart';
+import 'package:trufi_core_maps/trufi_core_maps.dart';
 import 'package:trufi_core_routing/trufi_core_routing.dart' as routing;
 import 'package:trufi_core_trufibol/trufi_core_trufibol.dart';
 
@@ -51,11 +54,14 @@ routing.Itinerary trip({bool transit = true, bool compatible = true}) =>
 void main() {
   installHomeTestDefaults();
 
-  Future<(RoutePlannerCubit, ArrivalRepository, TrufiBolHomeScreen)> start(
+  Future<(RoutePlannerCubit, ArrivalRepository, TrufiBolHomeScreen, MapMoves)>
+  start(
     WidgetTester tester, {
     bool restored = false,
     bool enabled = true,
     bool unavailable = false,
+    bool gpsEnabled = false,
+    DateTime Function()? clock,
     routing.Itinerary? value,
     void Function(routing.Itinerary)? onNavigate,
   }) async {
@@ -122,8 +128,9 @@ void main() {
       trufiBol: enabled
           ? HomeScreenTrufiBolConfig(
               repository: arrivals,
+              gpsTrackingEnabled: gpsEnabled,
               itineraryResolver: IdentityResolver(),
-              clock: () => _now,
+              clock: clock ?? () => _now,
             )
           : null,
     );
@@ -136,20 +143,24 @@ void main() {
       ),
     );
     await planner.initialize();
-    await pumpHome(tester, planner, homeBuilder: screen.builder);
+    final map = await pumpHome(tester, planner, homeBuilder: screen.builder);
     addTearDown(() async {
       await tester.pumpWidget(const SizedBox());
       await planner.close();
       await screen.dispose();
     });
-    return (planner, arrivals, screen);
+    return (planner, arrivals, screen, map);
   }
 
   for (final restored in [false, true]) {
     testWidgets('startup restored=$restored opens home without requests', (
       tester,
     ) async {
-      final (_, arrivals, screen) = await start(tester, restored: restored);
+      final (_, arrivals, screen, _) = await start(
+        tester,
+        restored: restored,
+        gpsEnabled: true,
+      );
       expect(find.byType(HomeScreen), findsOneWidget);
       expect(
         tester.widget<HomeScreen>(find.byType(HomeScreen)).trufiBol,
@@ -165,7 +176,7 @@ void main() {
   testWidgets('new plan automatically enables its compatible selection', (
     tester,
   ) async {
-    final (planner, arrivals, screen) = await start(tester);
+    final (planner, arrivals, screen, _) = await start(tester);
     await planner.fetchPlan();
     await tester.pumpAndSettle();
     expect(
@@ -184,10 +195,135 @@ void main() {
     expect(find.textContaining('TESTSIM'), findsOneWidget);
   });
 
+  testWidgets(
+    'GPS starts with the selected vehicle and stops on cancellation',
+    (tester) async {
+      var now = _now;
+      final (planner, arrivals, _, map) = await start(
+        tester,
+        gpsEnabled: true,
+        clock: () => now,
+      );
+      DataSnapshot<TrufiBolGpsSnapshot> position({
+        required double lat,
+        required DateTime timestamp,
+        bool empty = false,
+      }) => DataSnapshot(
+        data: TrufiBolGpsSnapshot(
+          generated: now,
+          vehicles: [
+            if (!empty)
+              for (final plate in ['OTHERSIM', 'TESTSIM'])
+                for (final direction in [0, 1])
+                  TrufiBolVehiclePosition(
+                    plate: plate,
+                    osmRouteId: 101,
+                    directionId: direction,
+                    lat: plate == 'TESTSIM' && direction == 1 ? lat : -17.1,
+                    lon: -66.15,
+                    timestamp: timestamp,
+                    ageSeconds: 0,
+                    course: 237,
+                  ),
+          ],
+        ),
+        fetchedAt: now,
+        expiresAt: now.add(const Duration(seconds: 10)),
+        fromCache: false,
+      );
+
+      final pending = Completer<DataSnapshot<TrufiBolGpsSnapshot>>();
+      var gpsCalls = 0;
+      when(
+        () => arrivals.getVehiclePositions(osm: 101, refresh: true),
+      ).thenAnswer((_) async {
+        gpsCalls++;
+        return switch (gpsCalls) {
+          1 => position(lat: -17.39, timestamp: _now),
+          2 => position(lat: -17.37, timestamp: now),
+          3 => position(lat: -17.36, timestamp: _now),
+          4 => position(lat: -17.36, timestamp: now, empty: true),
+          5 => throw const TrufiBolException(TrufiBolErrorKind.network),
+          _ => pending.future,
+        };
+      });
+      when(
+        () => arrivals.getRouteGeometries(osm: 101),
+      ).thenThrow(const TrufiBolException(TrufiBolErrorKind.network));
+      Iterable<TrufiMarker> vehicleMarkers() => map.layers
+          .where((layer) => layer.id == 'trufibol-selected-vehicle')
+          .expand((layer) => layer.markers);
+      Future<void> advance(int seconds) async {
+        final duration = Duration(seconds: seconds);
+        now = now.add(duration);
+        await tester.pump(duration);
+        await tester.pump();
+      }
+
+      await planner.fetchPlan();
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.text('View upcoming arrivals'));
+      await tester.tap(find.text('View upcoming arrivals'));
+      await tester.pumpAndSettle();
+      expect(gpsCalls, 0);
+      verifyNever(() => arrivals.getRouteGeometries(osm: 101));
+      await tester.ensureVisible(find.text('Wait for this vehicle'));
+      await tester.tap(find.text('Wait for this vehicle'));
+      await tester.pumpAndSettle();
+      expect(gpsCalls, 1);
+      final first = vehicleMarkers().single;
+      expect(first.position, const LatLng(-17.39, -66.15));
+      final badge = first.widget as Semantics;
+      expect(badge.properties.label, 'TESTSIM SIM');
+      expect((badge.child as VehiclePositionMarker).heading, 237);
+      await advance(20);
+      expect(gpsCalls, 2);
+      expect(vehicleMarkers().single.id, first.id);
+      expect(vehicleMarkers().single.position, const LatLng(-17.37, -66.15));
+      for (var i = 0; i < 3; i++) {
+        await advance(20);
+        expect(vehicleMarkers().single.position, const LatLng(-17.37, -66.15));
+      }
+      await advance(20);
+      expect(gpsCalls, 6);
+      await advance(11);
+      final markerExpiredWhileOffline = vehicleMarkers().isEmpty;
+      await tester.ensureVisible(find.text('Stop waiting'));
+      await tester.tap(find.text('Stop waiting'));
+      await tester.pumpAndSettle();
+      pending.complete(position(lat: -17.36, timestamp: now));
+      await advance(40);
+      expect(vehicleMarkers(), isEmpty);
+      expect(gpsCalls, 6);
+      verify(() => arrivals.getRouteGeometries(osm: 101)).called(1);
+      expect(
+        markerExpiredWhileOffline,
+        isTrue,
+        reason:
+            'The map should remove a GPS marker after 90 seconds even '
+            'when the next request is still pending.',
+      );
+    },
+  );
+
+  testWidgets('waiting still works without the GPS opt-in', (tester) async {
+    final (planner, arrivals, _, _) = await start(tester);
+    await planner.fetchPlan();
+    await tester.pumpAndSettle();
+    for (final label in ['View upcoming arrivals', 'Wait for this vehicle']) {
+      await tester.ensureVisible(find.text(label));
+      await tester.tap(find.text(label));
+      await tester.pumpAndSettle();
+    }
+    expect(find.text('Waiting for your trufi'), findsOneWidget);
+    verifyNever(() => arrivals.getVehiclePositions(osm: 101, refresh: true));
+    verifyNever(() => arrivals.getRouteGeometries(osm: 101));
+  });
+
   testWidgets('reselecting the same restored trip enables arrivals', (
     tester,
   ) async {
-    final (planner, arrivals, _) = await start(tester, restored: true);
+    final (planner, arrivals, _, _) = await start(tester, restored: true);
     final restored = planner.state.selectedItinerary!;
     verifyZeroInteractions(arrivals);
     await planner.selectItinerary(restored);
@@ -207,7 +343,7 @@ void main() {
     testWidgets(
       'incompatible itinerary keeps planner without requests: ${value.legs.first.mode}/${value.legs.first.candidateTripIds}',
       (tester) async {
-        final (planner, arrivals, _) = await start(tester, value: value);
+        final (planner, arrivals, _, _) = await start(tester, value: value);
         await planner.fetchPlan();
         await tester.pumpAndSettle();
         expect(planner.state.plan!.hasItineraries, isTrue);
@@ -221,7 +357,7 @@ void main() {
       'planner works when arrivals are ${enabled ? 'unavailable' : 'disabled'}',
       (tester) async {
         final navigated = <routing.Itinerary>[];
-        final (planner, arrivals, _) = await start(
+        final (planner, arrivals, _, _) = await start(
           tester,
           onNavigate: navigated.add,
           enabled: enabled,

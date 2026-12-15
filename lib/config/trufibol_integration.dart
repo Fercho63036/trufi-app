@@ -7,26 +7,38 @@ class TrufiBolSettings {
   const TrufiBolSettings({
     this.enabled = false,
     this.apiKey = '',
+    this.gpsTrackingEnabled = false,
     this.noticesEnabled = false,
     this.municipio,
   });
 
-  factory TrufiBolSettings.fromEnvironment() => TrufiBolSettings(
-    enabled: const bool.fromEnvironment('TRUFIBOL_ENABLED'),
-    apiKey: const String.fromEnvironment('TRUFIBOL_API_KEY'),
-    noticesEnabled: const bool.fromEnvironment('TRUFIBOL_NOTICES_ENABLED'),
-    municipio: int.tryParse(const String.fromEnvironment('TRUFIBOL_MUNICIPIO')),
-  );
+  factory TrufiBolSettings.fromEnvironment() => kIsWeb
+      ? const TrufiBolSettings()
+      : TrufiBolSettings(
+          enabled: const bool.fromEnvironment('TRUFIBOL_ENABLED'),
+          apiKey: const String.fromEnvironment('TRUFIBOL_API_KEY'),
+          gpsTrackingEnabled: const bool.fromEnvironment(
+            'TRUFIBOL_GPS_ENABLED',
+          ),
+          noticesEnabled: const bool.fromEnvironment(
+            'TRUFIBOL_NOTICES_ENABLED',
+          ),
+          municipio: int.tryParse(
+            const String.fromEnvironment('TRUFIBOL_MUNICIPIO'),
+          ),
+        );
 
   final bool enabled;
   final String apiKey;
+  final bool gpsTrackingEnabled;
   final bool noticesEnabled;
   final int? municipio;
 
   bool isEligible({required bool isWeb, required TargetPlatform platform}) =>
       enabled &&
       !isWeb &&
-      platform == TargetPlatform.android &&
+      (platform == TargetPlatform.android ||
+          (platform == TargetPlatform.iOS && gpsTrackingEnabled)) &&
       apiKey.startsWith('tt_') &&
       apiKey.length > 3 &&
       !apiKey.contains(RegExp(r'\s'));
@@ -59,10 +71,14 @@ class TrufiBolIntegration {
         repositoryFactory?.call(client) ??
         TrufiBolRepositoryImpl(client: client);
     final municipio = settings.municipio;
+    final geometryResolver = geometryResolverFactory?.call();
     return TrufiBolIntegration._(
       HomeScreenTrufiBolConfig(
         repository: repository,
-        geometryResolver: geometryResolverFactory?.call(),
+        geometryResolver: geometryResolver,
+        gpsTrackingEnabled:
+            settings.gpsTrackingEnabled &&
+            geometryResolver is TrufiBolItineraryResolver,
         pollingInterval: config.pollingInterval,
         clock: config.clock,
         notices:
