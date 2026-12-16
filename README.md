@@ -129,8 +129,7 @@ assets/
 
 La integración requiere Flutter **3.47.8**. Los paquetes de Core se resuelven
 desde el fork público `Fercho63036/trufi-core`, fijados al commit
-`2cdee28afc5a8f1493babf38187e5bab88bdb927`. Ejecuta `flutter pub get` sin
-`pubspec_overrides.yaml`; no se necesita un checkout local de Core.
+`2cb9014a411cef623ac3dd4c0c679699f598f70d`. Ejecuta `flutter pub get`; no se necesita un checkout local de Core.
 `pubspec.lock` se versiona para reproducir la resolución.
 
 El archivo privado `.env` queda excluido de Git. Si falta, copia `.env.example` a
@@ -141,6 +140,13 @@ vehículo. En iOS se requieren ambos flags. No pegues la clave en comandos,
 conversaciones o informes.
 Mantén `TRUFIBOL_NOTICES_ENABLED=false` y `TRUFIBOL_MUNICIPIO` vacío hasta confirmar
 el municipio con el proveedor.
+El proveedor permite consultar `GET /notices` sin municipio, pero la configuración
+de entrega de esta App exige delimitar los avisos con un municipio confirmado.
+
+Para una prueba controlada, configura en el `.env` privado
+`TRUFIBOL_NOTICES_ENABLED=true` y `TRUFIBOL_MUNICIPIO` con el identificador
+confirmado por el proveedor. El interruptor general y los requisitos de plataforma
+siguen siendo necesarios. Al terminar, vuelve a desactivar avisos.
 
 ```bash
 flutter pub get
