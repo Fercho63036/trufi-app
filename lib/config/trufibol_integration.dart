@@ -39,9 +39,7 @@ class TrufiBolSettings {
       !isWeb &&
       (platform == TargetPlatform.android ||
           (platform == TargetPlatform.iOS && gpsTrackingEnabled)) &&
-      apiKey.startsWith('tt_') &&
-      apiKey.length > 3 &&
-      !apiKey.contains(RegExp(r'\s'));
+      RegExp(r'^tt_[0-9a-fA-F]{40}$').hasMatch(apiKey);
 }
 
 /// One host-owned set of services, shared across every HomeScreen panel.

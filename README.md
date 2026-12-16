@@ -127,12 +127,11 @@ assets/
 
 ### TrufiBol en Android e iOS
 
-La integración GPS requiere Flutter **3.47.8** y el checkout hermano
-`../trufi-core` con la implementación GPS de la fase 5C. Resuelve sus 20
-paquetes con rutas relativas en `pubspec_overrides.yaml` y verifica
-`.dart_tool/package_config.json` después de `flutter pub get`. El archivo de
-overrides y los cambios locales de resolución en `pubspec.lock` se excluyen
-de Git. Las dependencias Git declaradas conservan `v5.37.1`.
+La integración requiere Flutter **3.47.8**. Los paquetes de Core se resuelven
+desde el fork público `Fercho63036/trufi-core`, fijados al commit
+`2cdee28afc5a8f1493babf38187e5bab88bdb927`. Ejecuta `flutter pub get` sin
+`pubspec_overrides.yaml`; no se necesita un checkout local de Core.
+`pubspec.lock` se versiona para reproducir la resolución.
 
 El archivo privado `.env` queda excluido de Git. Si falta, copia `.env.example` a
 `.env` y aplica `chmod 600 .env`. Introduce personalmente tu clave de consulta en
@@ -188,8 +187,8 @@ Sin clave o con la función apagada continúa el planificador habitual. Tras edi
 defines. Los avisos requieren además municipio confirmado y activación explícita.
 
 Los defines se incorporan a la APK y una clave incluida puede extraerse. Usa este
-flujo únicamente en un dispositivo controlado y no distribuyas una APK con clave
-real. Evita salida verbose, trazas de shell y compartir artefactos o logs privados.
+flujo únicamente en dispositivos controlados y no distribuyas compilaciones
+Android o iOS con una clave real. Evita salida verbose, trazas de shell y compartir artefactos o logs privados.
 
 ### Integración continua
 

@@ -15,11 +15,11 @@ import 'package:trufi_core_trufibol/trufi_core_trufibol.dart';
 // Explicitly synthetic; this value cannot access a real service.
 const _testSettings = TrufiBolSettings(
   enabled: true,
-  apiKey: 'tt_synthetic_test',
+  apiKey: 'tt_0000000000000000000000000000000000000000',
 );
 const _gpsSettings = TrufiBolSettings(
   enabled: true,
-  apiKey: 'tt_synthetic_test',
+  apiKey: 'tt_0000000000000000000000000000000000000000',
   gpsTrackingEnabled: true,
 );
 
@@ -159,7 +159,9 @@ void main() {
   });
 
   for (final entry in <String, TrufiBolSettings>{
-    'disabled': const TrufiBolSettings(apiKey: 'tt_synthetic_test'),
+    'disabled': const TrufiBolSettings(
+      apiKey: 'tt_0000000000000000000000000000000000000000',
+    ),
     'missing key': const TrufiBolSettings(enabled: true),
     'delivery key': const TrufiBolSettings(
       enabled: true,
@@ -167,6 +169,18 @@ void main() {
     ),
     'empty token': const TrufiBolSettings(enabled: true, apiKey: 'tt_'),
     'whitespace': const TrufiBolSettings(enabled: true, apiKey: 'tt_bad key'),
+    'too short': const TrufiBolSettings(
+      enabled: true,
+      apiKey: 'tt_000000000000000000000000000000000000000',
+    ),
+    'too long': const TrufiBolSettings(
+      enabled: true,
+      apiKey: 'tt_00000000000000000000000000000000000000000',
+    ),
+    'non-hex': const TrufiBolSettings(
+      enabled: true,
+      apiKey: 'tt_000000000000000000000000000000000000000g',
+    ),
   }.entries) {
     test('${entry.key}: normal app without creating private services', () {
       final events = <String>[];
@@ -184,6 +198,17 @@ void main() {
       expect(events, isEmpty);
     });
   }
+
+  test('consumer key accepts uppercase and lowercase hexadecimal', () {
+    const settings = TrufiBolSettings(
+      enabled: true,
+      apiKey: 'tt_aAbBcCdDeEfF0123456789aAbBcCdDeEfF012345',
+    );
+    expect(
+      settings.isEligible(isWeb: false, platform: TargetPlatform.android),
+      isTrue,
+    );
+  });
 
   test('web and unvalidated native platforms remain disabled', () {
     final events = <String>[];
@@ -373,7 +398,7 @@ void main() {
       final integration = _create(
         settings: TrufiBolSettings(
           enabled: true,
-          apiKey: 'tt_synthetic_test',
+          apiKey: 'tt_0000000000000000000000000000000000000000',
           noticesEnabled: true,
           municipio: municipio,
         ),
@@ -391,7 +416,7 @@ void main() {
     final integration = _create(
       settings: const TrufiBolSettings(
         enabled: true,
-        apiKey: 'tt_synthetic_test',
+        apiKey: 'tt_0000000000000000000000000000000000000000',
         municipio: 42,
       ),
     );

@@ -61,7 +61,7 @@ jobs:
         run: flutter --version
 
       - name: Dependencies
-        # trufi-core is a public repository: the git dependencies need no token.
+        # The pinned trufi-core fork is public: git dependencies need no token.
         run: flutter pub get
 
       - name: Localizations in sync
