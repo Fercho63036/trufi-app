@@ -1,6 +1,10 @@
 import 'package:flutter/foundation.dart';
 import 'package:trufi_core_home_screen/trufi_core_home_screen.dart';
+import 'package:trufi_core_interfaces/trufi_core_interfaces.dart'
+    show DeviceIdService;
 import 'package:trufi_core_trufibol/trufi_core_trufibol.dart';
+import 'package:trufi_core_utils/trufi_core_utils.dart'
+    show SharedPreferencesDeviceIdService;
 
 /// Host-only switches. Credentials must come from private test configuration.
 class TrufiBolSettings {
@@ -51,6 +55,7 @@ class TrufiBolIntegration {
     required bool isWeb,
     required TargetPlatform platform,
     TrufiBolClock? clock,
+    DeviceIdService? deviceIdService,
     TrufiBolApiClient Function(TrufiBolConfig)? clientFactory,
     TrufiBolRepository Function(TrufiBolApiClient)? repositoryFactory,
     // Called once after eligibility; shared by every panel session.
@@ -61,6 +66,9 @@ class TrufiBolIntegration {
     }
     final config = TrufiBolConfig(
       authorizationProvider: () => settings.apiKey,
+      deviceIdProvider: trufiBolDeviceIdProvider(
+        service: deviceIdService ?? SharedPreferencesDeviceIdService(),
+      ),
       clock: clock,
     );
     final client =

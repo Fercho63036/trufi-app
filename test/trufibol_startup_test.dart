@@ -12,7 +12,8 @@ import 'package:trufi_core_trufibol/trufi_core_trufibol.dart';
 
 import 'support/home_harness.dart';
 
-class ArrivalRepository extends Mock implements TrufiBolRepository {}
+class ArrivalRepository extends Mock
+    implements TrufiBolRepository, TrufiBolDeparturesV2Repository {}
 
 class IdentityResolver implements TrufiBolItineraryResolver {
   @override
@@ -73,10 +74,12 @@ void main() {
       ..selected = restored ? itinerary : null;
     final arrivals = ArrivalRepository();
     when(
-      () => arrivals.getDepartures(
+      () => arrivals.getDeparturesV2(
         lat: any(named: 'lat'),
         lon: any(named: 'lon'),
         osm: any(named: 'osm'),
+        fromLat: any(named: 'fromLat'),
+        fromLon: any(named: 'fromLon'),
         refresh: any(named: 'refresh'),
       ),
     ).thenAnswer((_) async {
@@ -84,32 +87,28 @@ void main() {
         throw const TrufiBolException(TrufiBolErrorKind.unauthorized);
       }
       return DataSnapshot(
-        data: DepartureResponse(
-          ok: true,
+        data: DepartureV2Response(
           time: _now,
-          origin: DepartureOrigin(lat: -17.39, lon: -66.15, radiusM: 0),
-          lines: [
-            DepartureLine(
+          origin: const DepartureV2Point(lat: -17.39, lon: -66.15),
+          nextUpdateS: 15,
+          results: [
+            DepartureV2Result(
               osm: 101,
-              lineId: 1,
               line: '010',
-              lineType: 'MiniBus',
-              dest: 'Test destination',
-              direction: 'return',
-              stop: BoardingPoint(
+              ramal: 'return',
+              from: 'Board',
+              to: 'Test destination',
+              board: const DepartureV2Point(
                 lat: -17.39,
                 lon: -66.15,
                 distanceM: 0,
-                bearing: null,
-                walkMin: 0,
               ),
-              etaMin: 3,
-              time: '12:03',
-              next: [
-                VehicleArrival(
-                  etaMin: 3,
+              next: const [
+                DepartureV2Vehicle(
                   plate: 'TESTSIM',
-                  time: '12:03',
+                  etaMin: 3,
+                  etaTime: '12:03',
+                  distanceM: 100,
                   reachable: true,
                 ),
               ],
@@ -184,10 +183,10 @@ void main() {
       same(screen.trufiBol),
     );
     verify(
-      () => arrivals.getDepartures(
-        lat: -17.39,
-        lon: -66.15,
-        osm: 101,
+      () => arrivals.getDeparturesV2(
+        lat: -12.0464,
+        lon: -77.0428,
+        osm: [101],
         refresh: false,
       ),
     ).called(1);
@@ -214,7 +213,7 @@ void main() {
           vehicles: [
             if (!empty)
               for (final plate in ['OTHERSIM', 'TESTSIM'])
-                for (final direction in [0, 1])
+                for (final direction in [if (plate == 'TESTSIM') 1 else 0])
                   TrufiBolVehiclePosition(
                     plate: plate,
                     osmRouteId: 101,
@@ -235,7 +234,7 @@ void main() {
       final pending = Completer<DataSnapshot<TrufiBolGpsSnapshot>>();
       var gpsCalls = 0;
       when(
-        () => arrivals.getVehiclePositions(osm: 101, refresh: true),
+        () => arrivals.getVehiclePositions(osm: 101, refresh: false),
       ).thenAnswer((_) async {
         gpsCalls++;
         return switch (gpsCalls) {
@@ -295,7 +294,7 @@ void main() {
       await advance(40);
       expect(vehicleMarkers(), isEmpty);
       expect(gpsCalls, 6);
-      verify(() => arrivals.getRouteGeometries(osm: 101)).called(1);
+      verifyNever(() => arrivals.getRouteGeometries(osm: 101));
       expect(
         markerExpiredWhileOffline,
         isTrue,
@@ -316,7 +315,7 @@ void main() {
       await tester.pumpAndSettle();
     }
     expect(find.text('Waiting for your trufi'), findsOneWidget);
-    verifyNever(() => arrivals.getVehiclePositions(osm: 101, refresh: true));
+    verifyNever(() => arrivals.getVehiclePositions(osm: 101, refresh: false));
     verifyNever(() => arrivals.getRouteGeometries(osm: 101));
   });
 
@@ -330,10 +329,10 @@ void main() {
     await tester.pumpAndSettle();
     expect(planner.state.selectedItinerary, same(restored));
     verify(
-      () => arrivals.getDepartures(
-        lat: -17.39,
-        lon: -66.15,
-        osm: 101,
+      () => arrivals.getDeparturesV2(
+        lat: -12.0464,
+        lon: -77.0428,
+        osm: [101],
         refresh: false,
       ),
     ).called(1);

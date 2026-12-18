@@ -6,7 +6,10 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:trufi/config/trufibol_integration.dart';
 import 'package:trufi_core_home_screen/trufi_core_home_screen.dart';
-import 'package:trufi_core_home_screen/l10n/home_screen_localizations.dart';
+import 'package:trufi_core_home_screen/src/trufibol/notices_v2_cubit.dart';
+import 'package:trufi_core_home_screen/src/trufibol/notices_v2_panel.dart';
+import 'package:trufi_core_interfaces/trufi_core_interfaces.dart'
+    show DeviceIdService;
 import 'package:trufi_core_trufibol/trufi_core_trufibol.dart';
 
 const key = 'tt_0000000000000000000000000000000000000000';
@@ -28,6 +31,11 @@ Map<String, Object?> notice(int id, bool active) => {
   'valid_to': null,
   'active': active,
 };
+
+class TestDeviceId implements DeviceIdService {
+  @override
+  Future<String> getDeviceId() async => '00000000-0000-4000-8000-000000000000';
+}
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -161,6 +169,120 @@ void main() {
     await cubit.close();
     integration.dispose();
     httpClient.close();
+  });
+
+  testWidgets('App consulta y presenta avisos V2 por coordenadas sin red', (
+    tester,
+  ) async {
+    var now = DateTime.utc(2026, 12, 2, 12);
+    final requests = <http.Request>[];
+    var response = <Map<String, Object?>>[
+      {
+        'id': 1,
+        'kind': 'bloqueo',
+        'kind_label': 'Bloqueo',
+        'title': 'Aviso V2 activo',
+        'place': 'Plaza',
+        'text': 'Calle cerrada',
+        'authority': 'Municipio',
+        'from': '2026-12-01',
+        'to': null,
+        'active': true,
+        'lat': null,
+        'lon': null,
+        'distance_m': null,
+      },
+    ];
+    var fail = false;
+    final httpClient = MockClient((request) async {
+      requests.add(request);
+      return fail
+          ? http.Response('', 500)
+          : http.Response(
+              jsonEncode({
+                'ok': true,
+                'time': now.toIso8601String(),
+                'municipio': {'id': 42, 'name': 'Municipio V2'},
+                'avisos': response,
+              }),
+              200,
+            );
+    });
+    final integration = TrufiBolIntegration.create(
+      settings: const TrufiBolSettings(
+        enabled: true,
+        apiKey: key,
+        noticesEnabled: true,
+        municipio: 42,
+      ),
+      isWeb: false,
+      platform: TargetPlatform.android,
+      clock: () => now,
+      deviceIdService: TestDeviceId(),
+      clientFactory: (config) =>
+          TrufiBolApiClient(config: config, httpClient: httpClient),
+    );
+    final cubit = TrufiBolNoticesV2Cubit(integration.homeConfig!);
+    addTearDown(() async {
+      await cubit.close();
+      integration.dispose();
+      httpClient.close();
+    });
+    cubit.setActive(true);
+    await tester.pump();
+    expect(requests, isEmpty);
+    cubit.setPoint(-17.39, -66.15);
+    await tester.pump();
+    await tester.pump();
+    expect(requests.single.url.path, '/v2/avisos');
+    expect(double.parse(requests.single.url.queryParameters['lat']!), -17.39);
+    expect(double.parse(requests.single.url.queryParameters['lon']!), -66.15);
+    expect(requests.single.method, 'GET');
+    expect(cubit.state.snapshot!.data.notices.single.title, 'Aviso V2 activo');
+
+    Future<void> showPanel() => tester.pumpWidget(
+      MaterialApp(
+        locale: const Locale('es'),
+        localizationsDelegates: HomeScreenLocalizations.localizationsDelegates,
+        supportedLocales: HomeScreenLocalizations.supportedLocales,
+        home: Scaffold(
+          body: SingleChildScrollView(
+            child: TrufiBolNoticesV2Panel(
+              state: cubit.state,
+              onRefresh: () {},
+              now: now,
+            ),
+          ),
+        ),
+      ),
+    );
+    await showPanel();
+    expect(find.text('Municipio V2'), findsOneWidget);
+    expect(find.text('Aviso V2 activo'), findsOneWidget);
+    expect(find.text('Calle cerrada'), findsOneWidget);
+    now = now.add(const Duration(seconds: 60));
+    response = [];
+    await tester.pump(const Duration(seconds: 60));
+    await tester.pump();
+    expect(requests.length, 2);
+    expect(cubit.state.snapshot!.data.notices, isEmpty);
+    await showPanel();
+    expect(
+      find.text('No hay avisos informados para estos filtros.'),
+      findsOneWidget,
+    );
+    fail = true;
+    now = now.add(const Duration(seconds: 60));
+    await tester.pump(const Duration(seconds: 60));
+    await tester.pump();
+    expect(requests.length, 3);
+    expect(cubit.state.error, isNotNull);
+    await showPanel();
+    expect(find.text('No pudimos actualizar los avisos.'), findsOneWidget);
+    cubit.setActive(false);
+    now = now.add(const Duration(minutes: 3));
+    await tester.pump(const Duration(minutes: 3));
+    expect(requests.length, 3);
   });
 
   testWidgets('avisos desactivados o sin municipio nunca consultan', (
