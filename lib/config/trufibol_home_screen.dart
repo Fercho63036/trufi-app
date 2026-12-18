@@ -112,7 +112,8 @@ class TrufiBolHomeScreen extends HomeScreenTrufiScreen {
               builder: (context, state) => HomeScreen(
                 onMenuPressed: () => Scaffold.of(context).openDrawer(),
                 config: config,
-                trufiBol: _session.canQuery(state) ? trufiBol : null,
+                trufiBol: trufiBol,
+                trufiBolArrivalsActive: _session.canQuery(state),
                 onItineraryDetails: onItineraryDetails,
                 onStartNavigation: onStartNavigation,
                 onRouteTap: onRouteTap,

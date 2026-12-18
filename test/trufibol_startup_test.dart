@@ -4,7 +4,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:mocktail/mocktail.dart';
+// Core owns this transitive dependency and the persisted rating format.
+// ignore: depend_on_referenced_packages
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:trufi/config/trufibol_home_screen.dart';
+import 'package:trufi_core_home_screen/src/trufibol/trufibol_panel.dart';
 import 'package:trufi_core_home_screen/trufi_core_home_screen.dart';
 import 'package:trufi_core_maps/trufi_core_maps.dart';
 import 'package:trufi_core_routing/trufi_core_routing.dart' as routing;
@@ -14,6 +18,9 @@ import 'support/home_harness.dart';
 
 class ArrivalRepository extends Mock
     implements TrufiBolRepository, TrufiBolDeparturesV2Repository {}
+
+class PassengerRepository extends ArrivalRepository
+    implements TrufiBolMailboxRepository {}
 
 class IdentityResolver implements TrufiBolItineraryResolver {
   @override
@@ -62,6 +69,7 @@ void main() {
     bool enabled = true,
     bool unavailable = false,
     bool gpsEnabled = false,
+    bool passengerFeatures = false,
     DateTime Function()? clock,
     routing.Itinerary? value,
     void Function(routing.Itinerary)? onNavigate,
@@ -72,7 +80,9 @@ void main() {
       ..to = homeTo
       ..plan = restored ? routing.Plan(itineraries: [itinerary]) : null
       ..selected = restored ? itinerary : null;
-    final arrivals = ArrivalRepository();
+    final arrivals = passengerFeatures
+        ? PassengerRepository()
+        : ArrivalRepository();
     when(
       () => arrivals.getDeparturesV2(
         lat: any(named: 'lat'),
@@ -130,6 +140,9 @@ void main() {
               gpsTrackingEnabled: gpsEnabled,
               itineraryResolver: IdentityResolver(),
               clock: clock ?? () => _now,
+              notices: passengerFeatures
+                  ? TrufiBolNoticesConfig(municipio: 42)
+                  : null,
             )
           : null,
     );
@@ -151,6 +164,46 @@ void main() {
     return (planner, arrivals, screen, map);
   }
 
+  testWidgets('notices and mailbox remain accessible without a trip', (
+    tester,
+  ) async {
+    final (_, arrivals, _, _) = await start(tester, passengerFeatures: true);
+    expect(find.byIcon(Icons.campaign_outlined), findsOneWidget);
+    expect(find.byTooltip('Buzón del pasajero'), findsOneWidget);
+    expect(
+      tester.widget<HomeScreen>(find.byType(HomeScreen)).trufiBolArrivalsActive,
+      isFalse,
+    );
+    verifyZeroInteractions(arrivals);
+    when(() => (arrivals as PassengerRepository).getMailboxTypes()).thenAnswer(
+      (_) async => throw const TrufiBolException(TrufiBolErrorKind.network),
+    );
+    await tester.tap(find.byTooltip('Buzón del pasajero'));
+    await tester.pumpAndSettle();
+    expect(find.text('Buzón del pasajero'), findsWidgets);
+  });
+
+  testWidgets('pending rating is restored without a selected trip', (
+    tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({
+      'trufibol.pending_trip_rating':
+          '{"osm":101,"plate":"TESTSIM","line":"010","uncertain":true}',
+    });
+    await start(tester, passengerFeatures: true);
+    await tester.pumpAndSettle();
+    expect(find.text('Calificar viaje'), findsOneWidget);
+    expect(find.textContaining('No se pudo confirmar'), findsOneWidget);
+  });
+
+  testWidgets('notices open without a selected trip', (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    await start(tester, passengerFeatures: true);
+    await tester.tap(find.byIcon(Icons.campaign_outlined));
+    await tester.pumpAndSettle();
+    expect(find.byType(TrufiBolPanel), findsOneWidget);
+  });
+
   for (final restored in [false, true]) {
     testWidgets('startup restored=$restored opens home without requests', (
       tester,
@@ -163,7 +216,13 @@ void main() {
       expect(find.byType(HomeScreen), findsOneWidget);
       expect(
         tester.widget<HomeScreen>(find.byType(HomeScreen)).trufiBol,
-        isNull,
+        same(screen.trufiBol),
+      );
+      expect(
+        tester
+            .widget<HomeScreen>(find.byType(HomeScreen))
+            .trufiBolArrivalsActive,
+        isFalse,
       );
       expect(find.text('Llegadas con TrufiBol'), findsNothing);
       await tester.pump(const Duration(minutes: 1));
@@ -181,6 +240,10 @@ void main() {
     expect(
       tester.widget<HomeScreen>(find.byType(HomeScreen)).trufiBol,
       same(screen.trufiBol),
+    );
+    expect(
+      tester.widget<HomeScreen>(find.byType(HomeScreen)).trufiBolArrivalsActive,
+      isTrue,
     );
     verify(
       () => arrivals.getDeparturesV2(

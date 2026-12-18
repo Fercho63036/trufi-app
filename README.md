@@ -129,7 +129,7 @@ assets/
 
 La integración requiere Flutter **3.47.8**. Los paquetes de Core se resuelven
 desde el fork público `Fercho63036/trufi-core`, fijados al commit
-`2cb9014a411cef623ac3dd4c0c679699f598f70d`. Ejecuta `flutter pub get`; no se necesita un checkout local de Core.
+`c50ca5767373b81947f3c06fafc56374c7511895`. Ejecuta `flutter pub get`; no se necesita un checkout local de Core.
 `pubspec.lock` se versiona para reproducir la resolución.
 
 El archivo privado `.env` queda excluido de Git. Si falta, copia `.env.example` a
@@ -140,8 +140,8 @@ vehículo. En iOS se requieren ambos flags. No pegues la clave en comandos,
 conversaciones o informes.
 Mantén `TRUFIBOL_NOTICES_ENABLED=false` y `TRUFIBOL_MUNICIPIO` vacío hasta confirmar
 el municipio con el proveedor.
-El proveedor permite consultar `GET /notices` sin municipio, pero la configuración
-de entrega de esta App exige delimitar los avisos con un municipio confirmado.
+Los avisos V2 se consultan por coordenadas; la configuración de esta App exige
+además un municipio confirmado para habilitarlos. Core incluye avisos interurbanos.
 
 Para una prueba controlada, configura en el `.env` privado
 `TRUFIBOL_NOTICES_ENABLED=true` y `TRUFIBOL_MUNICIPIO` con el identificador
@@ -174,7 +174,8 @@ automáticamente al formato 3.
 Al cancelar la espera se conserva el itinerario; el botón Ir mantiene su función.
 No hay acceso independiente de llegadas cercanas. Los itinerarios peatonales y los
 resultados remotos/OTP sin identidad suficiente conservan su presentación normal.
-Los avisos siguen sujetos a su configuración explícita. La espera estimada no se
+Los avisos y el buzón están disponibles sin seleccionar un itinerario; los avisos
+siguen sujetos a su configuración explícita. La espera estimada no se
 suma a la duración del viaje. Tras pulsar la opción de esperar un vehículo, el
 GPS actualiza su marcador en el mapa existente cuando hay una posición vigente
 para la placa y el sentido seleccionados.
