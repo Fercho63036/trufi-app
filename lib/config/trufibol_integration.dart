@@ -87,11 +87,13 @@ class TrufiBolIntegration {
             geometryResolver is TrufiBolItineraryResolver,
         pollingInterval: config.pollingInterval,
         clock: config.clock,
-        notices:
-            settings.noticesEnabled &&
-                municipio != null &&
-                municipio > 0 &&
-                municipio <= 9007199254740991
+        notices: !settings.noticesEnabled
+            ? null
+            : repository is TrufiBolNoticesV2Repository
+            ? TrufiBolNoticesConfig.v2()
+            : municipio != null &&
+                  municipio > 0 &&
+                  municipio <= 9007199254740991
             ? TrufiBolNoticesConfig(municipio: municipio)
             : null,
       ),

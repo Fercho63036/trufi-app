@@ -30,6 +30,11 @@ class FakeRepository extends Mock implements TrufiBolRepository {
   void dispose() => events.add('repository');
 }
 
+class FakeV2Repository extends FakeRepository
+    implements TrufiBolNoticesV2Repository {
+  FakeV2Repository() : super([]);
+}
+
 class FakeGeometryResolver extends Mock implements TrufiBolGeometryResolver {}
 
 class FakeItineraryGeometryResolver extends Mock
@@ -394,7 +399,7 @@ void main() {
   });
 
   for (final municipio in <int?>[null, -1, 0, 9007199254740992, 42]) {
-    test('notices require explicit valid municipio: $municipio', () {
+    test('V1 notices require explicit valid municipio: $municipio', () {
       final integration = _create(
         settings: TrufiBolSettings(
           enabled: true,
@@ -408,6 +413,22 @@ void main() {
         integration.homeConfig!.notices?.municipio,
         municipio == 42 ? 42 : null,
       );
+      integration.dispose();
+    });
+
+    test('V2 notices do not require municipio: $municipio', () {
+      final integration = _create(
+        repository: FakeV2Repository(),
+        settings: TrufiBolSettings(
+          enabled: true,
+          apiKey: 'tt_0000000000000000000000000000000000000000',
+          noticesEnabled: true,
+          municipio: municipio,
+        ),
+      );
+      expect(integration.homeConfig!.departuresEnabled, isTrue);
+      expect(integration.homeConfig!.notices, isNotNull);
+      expect(integration.homeConfig!.notices!.municipio, isNull);
       integration.dispose();
     });
   }

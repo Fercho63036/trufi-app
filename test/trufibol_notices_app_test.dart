@@ -78,7 +78,11 @@ void main() {
       clientFactory: (config) =>
           TrufiBolApiClient(config: config, httpClient: httpClient),
     );
-    final config = integration.homeConfig!;
+    final config = HomeScreenTrufiBolConfig(
+      repository: integration.homeConfig!.repository,
+      clock: () => now,
+      notices: TrufiBolNoticesConfig(municipio: 42),
+    );
     expect(config.departuresEnabled, isTrue);
     expect(config.gpsTrackingEnabled, isFalse);
     expect(config.pollingInterval, const Duration(seconds: 20));
@@ -213,7 +217,6 @@ void main() {
         enabled: true,
         apiKey: key,
         noticesEnabled: true,
-        municipio: 42,
       ),
       isWeb: false,
       platform: TargetPlatform.android,
@@ -228,6 +231,14 @@ void main() {
       integration.dispose();
       httpClient.close();
     });
+    for (final point in [(double.nan, 0.0), (91.0, 0.0), (0.0, 181.0)]) {
+      final invalidCubit = TrufiBolNoticesV2Cubit(integration.homeConfig!);
+      invalidCubit.setActive(true);
+      invalidCubit.setPoint(point.$1, point.$2);
+      await tester.pump();
+      expect(requests, isEmpty);
+      await invalidCubit.close();
+    }
     cubit.setActive(true);
     await tester.pump();
     expect(requests, isEmpty);
@@ -285,18 +296,10 @@ void main() {
     expect(requests.length, 3);
   });
 
-  testWidgets('avisos desactivados o sin municipio nunca consultan', (
-    tester,
-  ) async {
+  testWidgets('avisos desactivados nunca consultan', (tester) async {
     for (final settings in [
       const TrufiBolSettings(enabled: true, apiKey: key, municipio: 42),
-      const TrufiBolSettings(enabled: true, apiKey: key, noticesEnabled: true),
-      const TrufiBolSettings(
-        enabled: true,
-        apiKey: key,
-        noticesEnabled: true,
-        municipio: 0,
-      ),
+      const TrufiBolSettings(enabled: true, apiKey: key),
     ]) {
       var calls = 0;
       final httpClient = MockClient((_) async {

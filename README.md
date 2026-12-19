@@ -129,7 +129,7 @@ assets/
 
 La integración requiere Flutter **3.47.8**. Los paquetes de Core se resuelven
 desde el fork público `Fercho63036/trufi-core`, fijados al commit
-`c50ca5767373b81947f3c06fafc56374c7511895`. Ejecuta `flutter pub get`; no se necesita un checkout local de Core.
+`68150303071874d6f7615473104e7da2cb3f9007`. Ejecuta `flutter pub get`; no se necesita un checkout local de Core.
 `pubspec.lock` se versiona para reproducir la resolución.
 
 El archivo privado `.env` queda excluido de Git. Si falta, copia `.env.example` a
@@ -138,14 +138,12 @@ El archivo privado `.env` queda excluido de Git. Si falta, copia `.env.example` 
 probar TrufiBol. Activa también `TRUFIBOL_GPS_ENABLED=true` para seguir un
 vehículo. En iOS se requieren ambos flags. No pegues la clave en comandos,
 conversaciones o informes.
-Mantén `TRUFIBOL_NOTICES_ENABLED=false` y `TRUFIBOL_MUNICIPIO` vacío hasta confirmar
-el municipio con el proveedor.
-Los avisos V2 se consultan por coordenadas; la configuración de esta App exige
-además un municipio confirmado para habilitarlos. Core incluye avisos interurbanos.
+Los avisos V2 se consultan por coordenadas válidas y no requieren un municipio
+fijo. Core incluye avisos interurbanos. `TRUFIBOL_MUNICIPIO` se conserva para
+repositorios compatibles exclusivamente con V1.
 
 Para una prueba controlada, configura en el `.env` privado
-`TRUFIBOL_NOTICES_ENABLED=true` y `TRUFIBOL_MUNICIPIO` con el identificador
-confirmado por el proveedor. El interruptor general y los requisitos de plataforma
+`TRUFIBOL_NOTICES_ENABLED=true`. El interruptor general y los requisitos de plataforma
 siguen siendo necesarios. Al terminar, vuelve a desactivar avisos.
 
 ```bash
@@ -191,7 +189,7 @@ de ubicación se mantienen separados y no representan aceptación de TrufiBol.
 La configuración persiste en el archivo.
 Sin clave o con la función apagada continúa el planificador habitual. Tras editar
 `.env`, termina la ejecución y vuelve a lanzar el script; hot reload no recarga los
-defines. Los avisos requieren además municipio confirmado y activación explícita.
+defines. Los avisos requieren activación explícita y coordenadas válidas.
 
 Los defines se incorporan a la APK y una clave incluida puede extraerse. Usa este
 flujo únicamente en dispositivos controlados y no distribuyas compilaciones

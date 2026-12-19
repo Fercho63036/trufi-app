@@ -20,7 +20,7 @@ class ArrivalRepository extends Mock
     implements TrufiBolRepository, TrufiBolDeparturesV2Repository {}
 
 class PassengerRepository extends ArrivalRepository
-    implements TrufiBolMailboxRepository {}
+    implements TrufiBolMailboxRepository, TrufiBolNoticesV2Repository {}
 
 class IdentityResolver implements TrufiBolItineraryResolver {
   @override
@@ -140,9 +140,7 @@ void main() {
               gpsTrackingEnabled: gpsEnabled,
               itineraryResolver: IdentityResolver(),
               clock: clock ?? () => _now,
-              notices: passengerFeatures
-                  ? TrufiBolNoticesConfig(municipio: 42)
-                  : null,
+              notices: passengerFeatures ? TrufiBolNoticesConfig.v2() : null,
             )
           : null,
     );
