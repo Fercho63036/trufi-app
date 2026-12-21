@@ -129,7 +129,7 @@ assets/
 
 La integración requiere Flutter **3.47.8**. Los paquetes de Core se resuelven
 desde el fork público `Fercho63036/trufi-core`, fijados al commit
-`5a9c59bddec02646490fa6f87d8b7a6474809759`. Ejecuta `flutter pub get`; no se necesita un checkout local de Core.
+`25f22b748437f7eb7f05fe9a18ffd654a179df51`. Ejecuta `flutter pub get`; no se necesita un checkout local de Core.
 `pubspec.lock` se versiona para reproducir la resolución.
 
 El archivo privado `.env` queda excluido de Git. Si falta, copia `.env.example` a

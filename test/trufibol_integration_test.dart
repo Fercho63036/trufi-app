@@ -398,6 +398,46 @@ void main() {
     integration.dispose();
   });
 
+  test('creates one shared client, repository, and resolver in order', () {
+    final events = <String>[];
+    late RecordingClient client;
+    late FakeRepository repository;
+    final resolver = FakeItineraryGeometryResolver();
+    final integration = TrufiBolIntegration.create(
+      settings: _testSettings,
+      isWeb: false,
+      platform: TargetPlatform.android,
+      clientFactory: (config) {
+        events.add('client created');
+        return client = RecordingClient(config, events);
+      },
+      repositoryFactory: (createdClient) {
+        expect(createdClient, same(client));
+        events.add('repository created');
+        return repository = FakeRepository(events);
+      },
+      geometryResolverFactory: () {
+        events.add('resolver created');
+        return resolver;
+      },
+    );
+    expect(events, [
+      'client created',
+      'repository created',
+      'resolver created',
+    ]);
+    expect(integration.homeConfig!.repository, same(repository));
+    expect(integration.homeConfig!.geometryResolver, same(resolver));
+    integration.dispose();
+    expect(events, [
+      'client created',
+      'repository created',
+      'resolver created',
+      'repository',
+      'client',
+    ]);
+  });
+
   for (final municipio in <int?>[null, -1, 0, 9007199254740992, 42]) {
     test('V1 notices require explicit valid municipio: $municipio', () {
       final integration = _create(

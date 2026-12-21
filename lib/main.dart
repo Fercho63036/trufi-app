@@ -395,6 +395,7 @@ AppConfiguration createAppConfiguration(TrufiBolIntegration integration) =>
       ),
       providers: [
         Provider<TrufiBolIntegration>(
+          // Owns the already-created integration; Home only borrows homeConfig.
           lazy: false,
           create: (_) => integration,
           dispose: (_, owner) => owner.dispose(),

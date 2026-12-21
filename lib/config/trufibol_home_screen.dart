@@ -51,6 +51,7 @@ class TrufiBolHomeRepository implements HomeScreenRepository {
   Future<Plan?> getPlan() => _delegate.getPlan();
   @override
   Future<void> savePlan(Plan? data) => _delegate.savePlan(data);
+  // Restoring a saved selection must not mark this session as active.
   @override
   Future<Itinerary?> getSelectedItinerary() => _delegate.getSelectedItinerary();
 

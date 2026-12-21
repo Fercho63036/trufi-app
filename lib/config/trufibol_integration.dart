@@ -76,7 +76,6 @@ class TrufiBolIntegration {
     final repository =
         repositoryFactory?.call(client) ??
         TrufiBolRepositoryImpl(client: client);
-    final municipio = settings.municipio;
     final geometryResolver = geometryResolverFactory?.call();
     return TrufiBolIntegration._(
       HomeScreenTrufiBolConfig(
@@ -87,19 +86,26 @@ class TrufiBolIntegration {
             geometryResolver is TrufiBolItineraryResolver,
         pollingInterval: config.pollingInterval,
         clock: config.clock,
-        notices: !settings.noticesEnabled
-            ? null
-            : repository is TrufiBolNoticesV2Repository
-            ? TrufiBolNoticesConfig.v2()
-            : municipio != null &&
-                  municipio > 0 &&
-                  municipio <= 9007199254740991
-            ? TrufiBolNoticesConfig(municipio: municipio)
-            : null,
+        notices: _noticesConfig(settings, repository),
       ),
       repository,
       client,
     );
+  }
+
+  static TrufiBolNoticesConfig? _noticesConfig(
+    TrufiBolSettings settings,
+    TrufiBolRepository repository,
+  ) {
+    if (!settings.noticesEnabled) return null;
+    if (repository is TrufiBolNoticesV2Repository) {
+      return TrufiBolNoticesConfig.v2();
+    }
+    final municipio = settings.municipio;
+    if (municipio == null || municipio <= 0 || municipio > 9007199254740991) {
+      return null;
+    }
+    return TrufiBolNoticesConfig(municipio: municipio);
   }
 
   final HomeScreenTrufiBolConfig? homeConfig;
